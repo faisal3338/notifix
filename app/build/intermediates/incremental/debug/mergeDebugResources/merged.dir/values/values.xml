@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="module_description">Sorts notifications purely by postTime (newest first) in one section with ongoing/media/FGS pinned, and shows only the newest notification in heads-up popups.</string>
+    <string name="module_name">Notifix</string>
+</resources>

@@ -1,0 +1,26 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.faisal.notifix.app-mergeDebugResources-1:/values/values.xml",
+            "map": [
+                {
+                    "source": "/home/faisal/Documents/LSPosed/notifix/app/src/main/res/values/strings.xml",
+                    "from": {
+                        "startLines": "3,2",
+                        "startColumns": "4,4",
+                        "startOffsets": "103,55",
+                        "endColumns": "205,47",
+                        "endOffsets": "304,98"
+                    },
+                    "to": {
+                        "startLines": "2,3",
+                        "startColumns": "4,4",
+                        "startOffsets": "55,261",
+                        "endColumns": "205,47",
+                        "endOffsets": "256,304"
+                    }
+                }
+            ]
+        }
+    ]
+}

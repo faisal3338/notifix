@@ -1,0 +1,2 @@
+com.faisal.notifix:string/module_name = 0x7f010001
+com.faisal.notifix:string/module_description = 0x7f010000

@@ -1,0 +1,2 @@
+int string module_description 0x0
+int string module_name 0x0

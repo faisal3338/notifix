@@ -1,0 +1,8 @@
+com.faisal.notifix.app-pngs-0 /home/faisal/Documents/LSPosed/notifix/app/build/generated/res/pngs/release
+com.faisal.notifix.app-updated_navigation_xml-1 /home/faisal/Documents/LSPosed/notifix/app/build/generated/updated_navigation_xml/release
+com.faisal.notifix.app-packageReleaseResources-2 /home/faisal/Documents/LSPosed/notifix/app/build/intermediates/incremental/release/packageReleaseResources/merged.dir
+com.faisal.notifix.app-packageReleaseResources-3 /home/faisal/Documents/LSPosed/notifix/app/build/intermediates/incremental/release/packageReleaseResources/stripped.dir
+com.faisal.notifix.app-release-4 /home/faisal/Documents/LSPosed/notifix/app/build/intermediates/merged_res/release/mergeReleaseResources
+com.faisal.notifix.app-main-5 /home/faisal/Documents/LSPosed/notifix/app/src/main/res
+com.faisal.notifix.app-release-6 /home/faisal/Documents/LSPosed/notifix/app/src/release/res
+gradleHome-0 /home/faisal/.gradle
