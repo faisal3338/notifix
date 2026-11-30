@@ -11,54 +11,135 @@
 9        android:targetSdkVersion="36" />
 9-->INJECTED
 10
-11    <application
-11-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:4:5-23:19
-12        android:allowBackup="false"
-12-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:5:9-36
-13        android:description="@string/module_description"
-13-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:6:9-57
-14        android:extractNativeLibs="false"
-14-->INJECTED
-15        android:label="@string/module_name" >
-15-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:7:9-44
-16        <activity
-16-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:9:9-21:20
-17            android:name="com.faisal.notifix.SettingsActivity"
-17-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:10:13-45
-18            android:exported="true"
-18-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:11:13-36
-19            android:label="@string/module_name" >
-19-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:12:13-48
-20            <intent-filter>
-20-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:13:13-16:29
-21                <action android:name="android.intent.action.MAIN" />
-21-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:14:17-69
-21-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:14:25-66
-22
-23                <category android:name="android.intent.category.LAUNCHER" />
-23-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:15:17-77
-23-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:15:27-74
-24            </intent-filter>
-25            <intent-filter>
-25-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:17:13-20:29
-26                <action android:name="android.intent.action.APPLICATION_PREFERENCES" />
-26-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:18:17-88
-26-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:18:25-85
-27
-28                <category android:name="android.intent.category.DEFAULT" />
-28-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:19:17-76
-28-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:19:27-73
-29            </intent-filter>
-30        </activity>
-31
-32        <provider
-32-->[io.github.libxposed:service:102.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/6b0a8586a24cfbbe54197cb2ee970b0b/transformed/service-102.0.0/AndroidManifest.xml:9:9-13:54
-33            android:name="io.github.libxposed.service.XposedProvider"
-33-->[io.github.libxposed:service:102.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/6b0a8586a24cfbbe54197cb2ee970b0b/transformed/service-102.0.0/AndroidManifest.xml:10:13-70
-34            android:authorities="com.faisal.notifix.XposedService"
-34-->[io.github.libxposed:service:102.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/6b0a8586a24cfbbe54197cb2ee970b0b/transformed/service-102.0.0/AndroidManifest.xml:11:13-65
-35            android:exported="true" />
-35-->[io.github.libxposed:service:102.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/6b0a8586a24cfbbe54197cb2ee970b0b/transformed/service-102.0.0/AndroidManifest.xml:12:13-36
-36    </application>
-37
-38</manifest>
+11    <permission
+11-->[androidx.core:core:1.13.0] /home/faisal/.gradle/caches/9.8.2/transforms/21810794353c752bee8a75cd47d13d2a/transformed/core-1.13.0/AndroidManifest.xml:22:5-24:47
+12        android:name="com.faisal.notifix.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+12-->[androidx.core:core:1.13.0] /home/faisal/.gradle/caches/9.8.2/transforms/21810794353c752bee8a75cd47d13d2a/transformed/core-1.13.0/AndroidManifest.xml:23:9-81
+13        android:protectionLevel="signature" />
+13-->[androidx.core:core:1.13.0] /home/faisal/.gradle/caches/9.8.2/transforms/21810794353c752bee8a75cd47d13d2a/transformed/core-1.13.0/AndroidManifest.xml:24:9-44
+14
+15    <uses-permission android:name="com.faisal.notifix.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+15-->[androidx.core:core:1.13.0] /home/faisal/.gradle/caches/9.8.2/transforms/21810794353c752bee8a75cd47d13d2a/transformed/core-1.13.0/AndroidManifest.xml:26:5-97
+15-->[androidx.core:core:1.13.0] /home/faisal/.gradle/caches/9.8.2/transforms/21810794353c752bee8a75cd47d13d2a/transformed/core-1.13.0/AndroidManifest.xml:26:22-94
+16
+17    <application
+17-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:4:5-24:19
+18        android:allowBackup="false"
+18-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:5:9-36
+19        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+19-->[androidx.core:core:1.13.0] /home/faisal/.gradle/caches/9.8.2/transforms/21810794353c752bee8a75cd47d13d2a/transformed/core-1.13.0/AndroidManifest.xml:28:18-86
+20        android:description="@string/module_description"
+20-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:6:9-57
+21        android:extractNativeLibs="false"
+21-->INJECTED
+22        android:label="@string/module_name"
+22-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:7:9-44
+23        android:theme="@style/Theme.Notifix" >
+23-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:8:9-45
+24        <activity
+24-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:10:9-22:20
+25            android:name="com.faisal.notifix.SettingsActivity"
+25-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:11:13-45
+26            android:exported="true"
+26-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:12:13-36
+27            android:label="@string/module_name" >
+27-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:13:13-48
+28            <intent-filter>
+28-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:14:13-17:29
+29                <action android:name="android.intent.action.MAIN" />
+29-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:15:17-69
+29-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:15:25-66
+30
+31                <category android:name="android.intent.category.LAUNCHER" />
+31-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:16:17-77
+31-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:16:27-74
+32            </intent-filter>
+33            <intent-filter>
+33-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:18:13-21:29
+34                <action android:name="android.intent.action.APPLICATION_PREFERENCES" />
+34-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:19:17-88
+34-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:19:25-85
+35
+36                <category android:name="android.intent.category.DEFAULT" />
+36-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:20:17-76
+36-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:20:27-73
+37            </intent-filter>
+38        </activity>
+39
+40        <provider
+40-->[androidx.emoji2:emoji2:1.3.0] /home/faisal/.gradle/caches/9.8.2/transforms/abf9be83396aad9b7097e020879cdcb1/transformed/emoji2-1.3.0/AndroidManifest.xml:24:9-32:20
+41            android:name="androidx.startup.InitializationProvider"
+41-->[androidx.emoji2:emoji2:1.3.0] /home/faisal/.gradle/caches/9.8.2/transforms/abf9be83396aad9b7097e020879cdcb1/transformed/emoji2-1.3.0/AndroidManifest.xml:25:13-67
+42            android:authorities="com.faisal.notifix.androidx-startup"
+42-->[androidx.emoji2:emoji2:1.3.0] /home/faisal/.gradle/caches/9.8.2/transforms/abf9be83396aad9b7097e020879cdcb1/transformed/emoji2-1.3.0/AndroidManifest.xml:26:13-68
+43            android:exported="false" >
+43-->[androidx.emoji2:emoji2:1.3.0] /home/faisal/.gradle/caches/9.8.2/transforms/abf9be83396aad9b7097e020879cdcb1/transformed/emoji2-1.3.0/AndroidManifest.xml:27:13-37
+44            <meta-data
+44-->[androidx.emoji2:emoji2:1.3.0] /home/faisal/.gradle/caches/9.8.2/transforms/abf9be83396aad9b7097e020879cdcb1/transformed/emoji2-1.3.0/AndroidManifest.xml:29:13-31:52
+45                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+45-->[androidx.emoji2:emoji2:1.3.0] /home/faisal/.gradle/caches/9.8.2/transforms/abf9be83396aad9b7097e020879cdcb1/transformed/emoji2-1.3.0/AndroidManifest.xml:30:17-75
+46                android:value="androidx.startup" />
+46-->[androidx.emoji2:emoji2:1.3.0] /home/faisal/.gradle/caches/9.8.2/transforms/abf9be83396aad9b7097e020879cdcb1/transformed/emoji2-1.3.0/AndroidManifest.xml:31:17-49
+47            <meta-data
+47-->[androidx.lifecycle:lifecycle-process:2.6.2] /home/faisal/.gradle/caches/9.8.2/transforms/f48596cc971df28b224f62ee490de0c6/transformed/lifecycle-process-2.6.2/AndroidManifest.xml:29:13-31:52
+48                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+48-->[androidx.lifecycle:lifecycle-process:2.6.2] /home/faisal/.gradle/caches/9.8.2/transforms/f48596cc971df28b224f62ee490de0c6/transformed/lifecycle-process-2.6.2/AndroidManifest.xml:30:17-78
+49                android:value="androidx.startup" />
+49-->[androidx.lifecycle:lifecycle-process:2.6.2] /home/faisal/.gradle/caches/9.8.2/transforms/f48596cc971df28b224f62ee490de0c6/transformed/lifecycle-process-2.6.2/AndroidManifest.xml:31:17-49
+50            <meta-data
+50-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:29:13-31:52
+51                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+51-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:30:17-85
+52                android:value="androidx.startup" />
+52-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:31:17-49
+53        </provider>
+54
+55        <receiver
+55-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:34:9-52:20
+56            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+56-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:35:13-76
+57            android:directBootAware="false"
+57-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:36:13-44
+58            android:enabled="true"
+58-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:37:13-35
+59            android:exported="true"
+59-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:38:13-36
+60            android:permission="android.permission.DUMP" >
+60-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:39:13-57
+61            <intent-filter>
+61-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:40:13-42:29
+62                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+62-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:41:17-91
+62-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:41:25-88
+63            </intent-filter>
+64            <intent-filter>
+64-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:43:13-45:29
+65                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+65-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:44:17-85
+65-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:44:25-82
+66            </intent-filter>
+67            <intent-filter>
+67-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:46:13-48:29
+68                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+68-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:47:17-88
+68-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:47:25-85
+69            </intent-filter>
+70            <intent-filter>
+70-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:49:13-51:29
+71                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+71-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:50:17-95
+71-->[androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:50:25-92
+72            </intent-filter>
+73        </receiver>
+74
+75        <provider
+75-->[io.github.libxposed:service:102.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/6b0a8586a24cfbbe54197cb2ee970b0b/transformed/service-102.0.0/AndroidManifest.xml:9:9-13:54
+76            android:name="io.github.libxposed.service.XposedProvider"
+76-->[io.github.libxposed:service:102.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/6b0a8586a24cfbbe54197cb2ee970b0b/transformed/service-102.0.0/AndroidManifest.xml:10:13-70
+77            android:authorities="com.faisal.notifix.XposedService"
+77-->[io.github.libxposed:service:102.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/6b0a8586a24cfbbe54197cb2ee970b0b/transformed/service-102.0.0/AndroidManifest.xml:11:13-65
+78            android:exported="true" />
+78-->[io.github.libxposed:service:102.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/6b0a8586a24cfbbe54197cb2ee970b0b/transformed/service-102.0.0/AndroidManifest.xml:12:13-36
+79    </application>
+80
+81</manifest>

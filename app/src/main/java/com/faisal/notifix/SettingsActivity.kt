@@ -1,43 +1,51 @@
 package com.faisal.notifix
 
-import android.app.Activity
 import android.content.SharedPreferences
+import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.os.Bundle
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
 import android.widget.LinearLayout
-import android.widget.ScrollView
-import android.widget.SeekBar
-import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.widget.NestedScrollView
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.card.MaterialCardView
+import com.google.android.material.color.DynamicColors
+import com.google.android.material.color.MaterialColors
+import com.google.android.material.divider.MaterialDivider
+import com.google.android.material.materialswitch.MaterialSwitch
+import com.google.android.material.slider.Slider
 import io.github.libxposed.service.XposedService
 import io.github.libxposed.service.XposedServiceHelper
 import java.util.concurrent.Executors
 
 /**
- * In-module settings UI for Notifix.
- *
- * Uses libxposed RemotePreferences when XposedService is bound, and falls back
- * to Settings.Global (via su) + local SharedPreferences so controls are always usable.
+ * Material You (Material 3 Dynamic Color) settings UI for Notifix.
  */
-class SettingsActivity : Activity() {
+class SettingsActivity : AppCompatActivity() {
 
     private val ioExecutor = Executors.newSingleThreadExecutor()
     private var remotePrefs: SharedPreferences? = null
     private lateinit var localPrefs: SharedPreferences
 
-    private lateinit var statusText: TextView
-    private lateinit var dualSbSwitch: Switch
-    private lateinit var heightLabel: TextView
-    private lateinit var heightSeek: SeekBar
-    private lateinit var maxIconsLabel: TextView
-    private lateinit var maxIconsSeek: SeekBar
-    private lateinit var sortSwitch: Switch
-    private lateinit var headsUpSwitch: Switch
+    private lateinit var statusCard: MaterialCardView
+    private lateinit var statusTitle: TextView
+    private lateinit var statusSubtitle: TextView
+    private lateinit var dualSbSwitch: MaterialSwitch
+    private lateinit var heightBadge: TextView
+    private lateinit var heightSlider: Slider
+    private lateinit var maxIconsBadge: TextView
+    private lateinit var maxIconsSlider: Slider
+    private lateinit var sortSwitch: MaterialSwitch
+    private lateinit var headsUpSwitch: MaterialSwitch
 
     private var suppressListeners = false
 
@@ -45,7 +53,10 @@ class SettingsActivity : Activity() {
         override fun onServiceBind(service: XposedService) {
             runOnUiThread {
                 remotePrefs = service.getRemotePreferences(NotifixPrefs.PREFS_GROUP)
-                statusText.text = "LSPosed Service: Connected (${service.frameworkName} ${service.frameworkVersion})"
+                updateStatusBanner(
+                    connected = true,
+                    subtitle = "LSPosed Service Connected • ${service.frameworkName} ${service.frameworkVersion}"
+                )
                 syncLocalToRemote()
                 loadValues()
             }
@@ -54,154 +65,208 @@ class SettingsActivity : Activity() {
         override fun onServiceDied(service: XposedService) {
             runOnUiThread {
                 remotePrefs = null
-                statusText.text = "LSPosed Service: Disconnected (using root Settings.Global fallback)"
+                updateStatusBanner(
+                    connected = false,
+                    subtitle = "LSPosed Service Disconnected • Using root fallback"
+                )
             }
         }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        DynamicColors.applyToActivityIfAvailable(this)
         super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         localPrefs = getSharedPreferences(NotifixPrefs.PREFS_GROUP, MODE_PRIVATE)
 
-        val pad = dp(16)
-        val root = ScrollView(this).apply {
+        val colorSurface = attrColor(com.google.android.material.R.attr.colorSurface)
+        val colorOnSurface = attrColor(com.google.android.material.R.attr.colorOnSurface)
+        val colorOnSurfaceVariant = attrColor(com.google.android.material.R.attr.colorOnSurfaceVariant)
+        val colorSurfaceContainer = attrColor(com.google.android.material.R.attr.colorSurfaceContainerLow)
+        val colorOutlineVariant = attrColor(com.google.android.material.R.attr.colorOutlineVariant)
+        val colorPrimary = attrColor(androidx.appcompat.R.attr.colorPrimary)
+        val colorSecondaryContainer = attrColor(com.google.android.material.R.attr.colorSecondaryContainer)
+        val colorOnSecondaryContainer = attrColor(com.google.android.material.R.attr.colorOnSecondaryContainer)
+
+        val root = NestedScrollView(this).apply {
+            setBackgroundColor(colorSurface)
             layoutParams = ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
             )
-            fitsSystemWindows = true
+            clipToPadding = false
         }
+
         val container = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(pad, pad, pad, pad)
+            setPadding(dp(16), dp(16), dp(16), dp(24))
         }
         root.addView(container)
 
-        val title = TextView(this).apply {
-            text = "Notifix Settings"
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f)
-            setTypeface(typeface, Typeface.BOLD)
+        ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            insets
         }
-        container.addView(title)
 
-        statusText = TextView(this).apply {
-            text = "Mode: Local + Root Settings.Global (waiting for LSPosed Service...)"
+        // Top Header Card
+        statusCard = MaterialCardView(this).apply {
+            radius = dp(24).toFloat()
+            cardElevation = 0f
+            strokeWidth = 0
+            setCardBackgroundColor(colorSurfaceContainer)
+        }
+        val statusInner = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(20), dp(20), dp(20))
+        }
+        statusTitle = TextView(this).apply {
+            text = "Notifix"
+            setTextColor(colorOnSurface)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 26f)
+            typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+        }
+        statusSubtitle = TextView(this).apply {
+            text = "Connecting to LSPosed Service..."
+            setTextColor(colorOnSurfaceVariant)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-            setPadding(0, dp(4), 0, dp(12))
+            setPadding(0, dp(4), 0, 0)
         }
-        container.addView(statusText)
+        statusInner.addView(statusTitle)
+        statusInner.addView(statusSubtitle)
+        statusCard.addView(statusInner)
+        container.addView(statusCard, cardLp(bottomMargin = dp(16)))
 
-        container.addView(sectionHeader("Dual Status Bar"))
+        // Section: Dual Status Bar
+        container.addView(sectionLabel("Dual Status Bar", colorPrimary))
 
-        dualSbSwitch = Switch(this).apply {
-            text = "Enable Dual Status Bar"
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
-            setPadding(0, dp(8), 0, dp(8))
-            setOnCheckedChangeListener { _, isChecked ->
-                if (!suppressListeners) {
-                    saveBool(NotifixPrefs.KEY_DUAL_SB_ENABLED, NotifixPrefs.GLOBAL_DUAL_SB_ENABLED, isChecked)
-                }
+        val dualCard = createSectionCard(colorSurfaceContainer, colorOutlineVariant)
+        val dualContent = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(14), dp(18), dp(16))
+        }
+        dualCard.addView(dualContent)
+
+        dualSbSwitch = createSwitchRow(
+            parent = dualContent,
+            title = "Enable Dual Status Bar",
+            subtitle = "Row 1 system icons • Row 2 full-width notifications",
+            titleColor = colorOnSurface,
+            subtitleColor = colorOnSurfaceVariant
+        ) { isChecked ->
+            if (!suppressListeners) {
+                saveBool(NotifixPrefs.KEY_DUAL_SB_ENABLED, NotifixPrefs.GLOBAL_DUAL_SB_ENABLED, isChecked)
             }
         }
-        container.addView(dualSbSwitch)
 
-        heightLabel = TextView(this).apply {
-            text = "Row 2 Height: ${NotifixPrefs.DEFAULT_DUAL_SB_HEIGHT_DP} dp"
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
-            setPadding(0, dp(8), 0, dp(4))
-        }
-        container.addView(heightLabel)
+        dualContent.addView(createDivider(colorOutlineVariant))
 
-        heightSeek = SeekBar(this).apply {
-            max = NotifixPrefs.MAX_DUAL_SB_HEIGHT_DP - NotifixPrefs.MIN_DUAL_SB_HEIGHT_DP
-            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
-                    val dpVal = NotifixPrefs.MIN_DUAL_SB_HEIGHT_DP + progress
-                    heightLabel.text = "Row 2 Height: $dpVal dp"
-                    if (fromUser && !suppressListeners) {
-                        saveInt(NotifixPrefs.KEY_DUAL_SB_HEIGHT_DP, NotifixPrefs.GLOBAL_DUAL_SB_HEIGHT_DP, dpVal)
-                    }
-                }
-                override fun onStartTrackingTouch(seekBar: SeekBar?) {}
-                override fun onStopTrackingTouch(seekBar: SeekBar?) {}
-            })
-        }
-        container.addView(heightSeek)
-
-        maxIconsLabel = TextView(this).apply {
-            text = "Max Notification Icons (Row 2): ${NotifixPrefs.DEFAULT_DUAL_SB_MAX_ICONS}"
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
-            setPadding(0, dp(12), 0, dp(4))
-        }
-        container.addView(maxIconsLabel)
-
-        maxIconsSeek = SeekBar(this).apply {
-            max = NotifixPrefs.MAX_DUAL_SB_MAX_ICONS - NotifixPrefs.MIN_DUAL_SB_MAX_ICONS
-            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
-                    val count = NotifixPrefs.MIN_DUAL_SB_MAX_ICONS + progress
-                    maxIconsLabel.text = "Max Notification Icons (Row 2): $count"
-                    if (fromUser && !suppressListeners) {
-                        saveInt(NotifixPrefs.KEY_DUAL_SB_MAX_ICONS, NotifixPrefs.GLOBAL_DUAL_SB_MAX_ICONS, count)
-                    }
-                }
-                override fun onStartTrackingTouch(seekBar: SeekBar?) {}
-                override fun onStopTrackingTouch(seekBar: SeekBar?) {}
-            })
-        }
-        container.addView(maxIconsSeek)
-
-        container.addView(sectionHeader("Notification Behavior"))
-
-        sortSwitch = Switch(this).apply {
-            text = "Sort Notifications Newest First (One Section)"
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
-            setPadding(0, dp(8), 0, dp(8))
-            setOnCheckedChangeListener { _, isChecked ->
-                if (!suppressListeners) {
-                    saveBool(NotifixPrefs.KEY_SORT_ENABLED, NotifixPrefs.GLOBAL_SORT_ENABLED, isChecked)
-                }
+        val heightPair = createSliderRow(
+            parent = dualContent,
+            title = "Row 2 Height",
+            min = NotifixPrefs.MIN_DUAL_SB_HEIGHT_DP.toFloat(),
+            max = NotifixPrefs.MAX_DUAL_SB_HEIGHT_DP.toFloat(),
+            initial = NotifixPrefs.DEFAULT_DUAL_SB_HEIGHT_DP.toFloat(),
+            titleColor = colorOnSurface,
+            badgeBg = colorSecondaryContainer,
+            badgeFg = colorOnSecondaryContainer,
+            formatBadge = { "${it.toInt()} dp" }
+        ) { value ->
+            if (!suppressListeners) {
+                saveInt(NotifixPrefs.KEY_DUAL_SB_HEIGHT_DP, NotifixPrefs.GLOBAL_DUAL_SB_HEIGHT_DP, value.toInt())
             }
         }
-        container.addView(sortSwitch)
+        heightBadge = heightPair.first
+        heightSlider = heightPair.second
 
-        headsUpSwitch = Switch(this).apply {
-            text = "Heads-Up Newest Notification Only"
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
-            setPadding(0, dp(8), 0, dp(8))
-            setOnCheckedChangeListener { _, isChecked ->
-                if (!suppressListeners) {
-                    saveBool(
-                        NotifixPrefs.KEY_HEADS_UP_NEWEST_ENABLED,
-                        NotifixPrefs.GLOBAL_HEADS_UP_NEWEST_ENABLED,
-                        isChecked
-                    )
-                }
+        dualContent.addView(createDivider(colorOutlineVariant))
+
+        val maxIconsPair = createSliderRow(
+            parent = dualContent,
+            title = "Max Notification Icons",
+            min = NotifixPrefs.MIN_DUAL_SB_MAX_ICONS.toFloat(),
+            max = NotifixPrefs.MAX_DUAL_SB_MAX_ICONS.toFloat(),
+            initial = NotifixPrefs.DEFAULT_DUAL_SB_MAX_ICONS.toFloat(),
+            titleColor = colorOnSurface,
+            badgeBg = colorSecondaryContainer,
+            badgeFg = colorOnSecondaryContainer,
+            formatBadge = { "${it.toInt()}" }
+        ) { value ->
+            if (!suppressListeners) {
+                saveInt(NotifixPrefs.KEY_DUAL_SB_MAX_ICONS, NotifixPrefs.GLOBAL_DUAL_SB_MAX_ICONS, value.toInt())
             }
         }
-        container.addView(headsUpSwitch)
+        maxIconsBadge = maxIconsPair.first
+        maxIconsSlider = maxIconsPair.second
 
-        val restartBtn = Button(this).apply {
+        container.addView(dualCard, cardLp(bottomMargin = dp(16)))
+
+        // Section: Notification Behavior
+        container.addView(sectionLabel("Notification Behavior", colorPrimary))
+
+        val notifCard = createSectionCard(colorSurfaceContainer, colorOutlineVariant)
+        val notifContent = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(18), dp(14), dp(18), dp(14))
+        }
+        notifCard.addView(notifContent)
+
+        sortSwitch = createSwitchRow(
+            parent = notifContent,
+            title = "Sort Newest First",
+            subtitle = "Single chronological section with ongoing/media pinned",
+            titleColor = colorOnSurface,
+            subtitleColor = colorOnSurfaceVariant
+        ) { isChecked ->
+            if (!suppressListeners) {
+                saveBool(NotifixPrefs.KEY_SORT_ENABLED, NotifixPrefs.GLOBAL_SORT_ENABLED, isChecked)
+            }
+        }
+
+        notifContent.addView(createDivider(colorOutlineVariant))
+
+        headsUpSwitch = createSwitchRow(
+            parent = notifContent,
+            title = "Heads-Up Newest Only",
+            subtitle = "Show only the newest child notification in group popups",
+            titleColor = colorOnSurface,
+            subtitleColor = colorOnSurfaceVariant
+        ) { isChecked ->
+            if (!suppressListeners) {
+                saveBool(
+                    NotifixPrefs.KEY_HEADS_UP_NEWEST_ENABLED,
+                    NotifixPrefs.GLOBAL_HEADS_UP_NEWEST_ENABLED,
+                    isChecked
+                )
+            }
+        }
+
+        container.addView(notifCard, cardLp(bottomMargin = dp(20)))
+
+        // Primary Apply Button
+        val restartBtn = MaterialButton(this).apply {
             text = "Apply & Restart SystemUI"
-            setOnClickListener {
-                restartSystemUi()
-            }
+            cornerRadius = dp(24)
+            minimumHeight = dp(52)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+            setOnClickListener { restartSystemUi() }
         }
-        val btnLp = LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply {
-            topMargin = dp(16)
-        }
-        container.addView(restartBtn, btnLp)
+        container.addView(
+            restartBtn,
+            LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        )
 
         val note = TextView(this).apply {
             text = "Dual Status Bar changes apply after restarting SystemUI. " +
                 "Sort changes apply after rebooting or restarting SystemUI.\n" +
-                "Emergency kill-switch: adb shell touch /data/local/tmp/dual_status_bar_disabled"
+                "Kill-switch: adb shell touch /data/local/tmp/dual_status_bar_disabled"
+            setTextColor(colorOnSurfaceVariant)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
-            gravity = Gravity.START
-            setPadding(0, dp(16), 0, 0)
+            setLineSpacing(dp(2).toFloat(), 1f)
+            setPadding(dp(4), dp(14), dp(4), 0)
         }
         container.addView(note)
 
@@ -211,17 +276,169 @@ class SettingsActivity : Activity() {
         try {
             XposedServiceHelper.registerListener(serviceListener)
         } catch (_: Throwable) {
-            statusText.text = "Mode: Local + Root Settings.Global"
+            updateStatusBanner(false, "Local + Root Settings.Global mode")
         }
     }
 
-    private fun sectionHeader(title: String): TextView {
+    private fun updateStatusBanner(connected: Boolean, subtitle: String) {
+        val bgAttr = if (connected) {
+            com.google.android.material.R.attr.colorPrimaryContainer
+        } else {
+            com.google.android.material.R.attr.colorSurfaceVariant
+        }
+        val fgAttr = if (connected) {
+            com.google.android.material.R.attr.colorOnPrimaryContainer
+        } else {
+            com.google.android.material.R.attr.colorOnSurfaceVariant
+        }
+        statusCard.setCardBackgroundColor(attrColor(bgAttr))
+        val fg = attrColor(fgAttr)
+        statusTitle.setTextColor(fg)
+        statusSubtitle.setTextColor(fg)
+        statusSubtitle.alpha = 0.85f
+        statusSubtitle.text = subtitle
+    }
+
+    private fun createSectionCard(bgColor: Int, strokeColor: Int): MaterialCardView {
+        return MaterialCardView(this).apply {
+            radius = dp(24).toFloat()
+            cardElevation = 0f
+            strokeWidth = dp(1)
+            setStrokeColor(ColorStateList.valueOf(strokeColor))
+            setCardBackgroundColor(bgColor)
+        }
+    }
+
+    private fun sectionLabel(title: String, color: Int): TextView {
         return TextView(this).apply {
             text = title
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
-            setTypeface(typeface, Typeface.BOLD)
-            setPadding(0, dp(16), 0, dp(4))
+            setTextColor(color)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+            setPadding(dp(8), 0, dp(8), dp(8))
         }
+    }
+
+    private fun createDivider(color: Int): View {
+        return MaterialDivider(this).apply {
+            dividerColor = color
+            alpha = 0.5f
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                dp(1)
+            ).apply {
+                topMargin = dp(10)
+                bottomMargin = dp(10)
+            }
+        }
+    }
+
+    private fun createSwitchRow(
+        parent: LinearLayout,
+        title: String,
+        subtitle: String,
+        titleColor: Int,
+        subtitleColor: Int,
+        onChanged: (Boolean) -> Unit
+    ): MaterialSwitch {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(4), 0, dp(4))
+        }
+        val textCol = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
+                marginEnd = dp(12)
+            }
+        }
+        textCol.addView(TextView(this).apply {
+            text = title
+            setTextColor(titleColor)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        })
+        textCol.addView(TextView(this).apply {
+            text = subtitle
+            setTextColor(subtitleColor)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            setPadding(0, dp(2), 0, 0)
+        })
+        val sw = MaterialSwitch(this).apply {
+            setOnCheckedChangeListener { _, checked -> onChanged(checked) }
+        }
+        row.addView(textCol)
+        row.addView(sw)
+        parent.addView(row)
+        return sw
+    }
+
+    private fun createSliderRow(
+        parent: LinearLayout,
+        title: String,
+        min: Float,
+        max: Float,
+        initial: Float,
+        titleColor: Int,
+        badgeBg: Int,
+        badgeFg: Int,
+        formatBadge: (Float) -> String,
+        onChanged: (Float) -> Unit
+    ): Pair<TextView, Slider> {
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(4), 0, dp(2))
+        }
+        val titleTv = TextView(this).apply {
+            text = title
+            setTextColor(titleColor)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        val badgeCard = MaterialCardView(this).apply {
+            radius = dp(12).toFloat()
+            cardElevation = 0f
+            strokeWidth = 0
+            setCardBackgroundColor(badgeBg)
+        }
+        val badgeTv = TextView(this).apply {
+            text = formatBadge(initial)
+            setTextColor(badgeFg)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+            setPadding(dp(10), dp(4), dp(10), dp(4))
+        }
+        badgeCard.addView(badgeTv)
+        header.addView(titleTv)
+        header.addView(badgeCard)
+        parent.addView(header)
+
+        val slider = Slider(this).apply {
+            valueFrom = min
+            valueTo = max
+            stepSize = 1f
+            value = initial
+            addOnChangeListener { _, v, fromUser ->
+                badgeTv.text = formatBadge(v)
+                if (fromUser) onChanged(v)
+            }
+        }
+        parent.addView(slider)
+        return badgeTv to slider
+    }
+
+    private fun cardLp(bottomMargin: Int): LinearLayout.LayoutParams {
+        return LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply {
+            this.bottomMargin = bottomMargin
+        }
+    }
+
+    private fun attrColor(attr: Int): Int {
+        return MaterialColors.getColor(this, attr, 0)
     }
 
     private fun saveBool(prefKey: String, globalKey: String, value: Boolean) {
@@ -283,11 +500,11 @@ class SettingsActivity : Activity() {
             val prefs = remotePrefs ?: localPrefs
             dualSbSwitch.isChecked = NotifixPrefs.isDualStatusBarEnabled(prefs, this)
             val heightDp = NotifixPrefs.getDualStatusBarHeightDp(prefs, this)
-            heightSeek.progress = heightDp - NotifixPrefs.MIN_DUAL_SB_HEIGHT_DP
-            heightLabel.text = "Row 2 Height: $heightDp dp"
+            heightSlider.value = heightDp.toFloat()
+            heightBadge.text = "$heightDp dp"
             val maxIcons = NotifixPrefs.getDualStatusBarMaxIcons(prefs, this)
-            maxIconsSeek.progress = maxIcons - NotifixPrefs.MIN_DUAL_SB_MAX_ICONS
-            maxIconsLabel.text = "Max Notification Icons (Row 2): $maxIcons"
+            maxIconsSlider.value = maxIcons.toFloat()
+            maxIconsBadge.text = "$maxIcons"
             sortSwitch.isChecked = NotifixPrefs.isSortEnabled(prefs, this)
             headsUpSwitch.isChecked = NotifixPrefs.isHeadsUpNewestEnabled(prefs, this)
         } finally {

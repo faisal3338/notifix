@@ -2,4 +2,8 @@
 <resources>
     <string name="module_description">Sorts notifications purely by postTime (newest first) in one section with ongoing/media/FGS pinned, and shows only the newest notification in heads-up popups.</string>
     <string name="module_name">Notifix</string>
+    <style name="Theme.Notifix" parent="Theme.Material3.DynamicColors.DayNight.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
 </resources>

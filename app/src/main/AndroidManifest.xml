@@ -4,7 +4,8 @@
     <application
         android:allowBackup="false"
         android:description="@string/module_description"
-        android:label="@string/module_name">
+        android:label="@string/module_name"
+        android:theme="@style/Theme.Notifix">
 
         <activity
             android:name=".SettingsActivity"

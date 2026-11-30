@@ -1,9 +1,50 @@
 -- Merging decision tree log ---
 manifest
-ADDED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:2:1-25:12
-INJECTED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:2:1-25:12
-INJECTED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:2:1-25:12
-INJECTED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:2:1-25:12
+ADDED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:2:1-26:12
+INJECTED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:2:1-26:12
+INJECTED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:2:1-26:12
+INJECTED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:2:1-26:12
+MERGED from [com.google.android.material:material:1.12.0] /home/faisal/.gradle/caches/9.8.2/transforms/209a11a8984b9a79e063b31fda15c256/transformed/material-1.12.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.appcompat:appcompat-resources:1.7.0] /home/faisal/.gradle/caches/9.8.2/transforms/b3a8619456b05f4c7c6f379d63ac86c7/transformed/appcompat-resources-1.7.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.constraintlayout:constraintlayout:2.0.1] /home/faisal/.gradle/caches/9.8.2/transforms/24fbab7812f96fe83a4443c0fbd1440b/transformed/constraintlayout-2.0.1/AndroidManifest.xml:2:1-11:12
+MERGED from [androidx.appcompat:appcompat:1.7.0] /home/faisal/.gradle/caches/9.8.2/transforms/c74be6dabc3fe1095acb0fc797ab97ea/transformed/appcompat-1.7.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.viewpager2:viewpager2:1.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/b3ab49368cb7d0ea91f7636f748f382d/transformed/viewpager2-1.0.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.fragment:fragment:1.5.4] /home/faisal/.gradle/caches/9.8.2/transforms/43db4db1c0205c1c3549b8996793e5f5/transformed/fragment-1.5.4/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.activity:activity:1.8.0] /home/faisal/.gradle/caches/9.8.2/transforms/7255595e676856bd2e6b5c03b7bdc4d7/transformed/activity-1.8.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.savedstate:savedstate:1.2.1] /home/faisal/.gradle/caches/9.8.2/transforms/c86af78b346d41431413ca0a5f7b91b1/transformed/savedstate-1.2.1/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.emoji2:emoji2-views-helper:1.3.0] /home/faisal/.gradle/caches/9.8.2/transforms/053feb7b014f467acfdd8f26d16a8f06/transformed/emoji2-views-helper-1.3.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.emoji2:emoji2:1.3.0] /home/faisal/.gradle/caches/9.8.2/transforms/abf9be83396aad9b7097e020879cdcb1/transformed/emoji2-1.3.0/AndroidManifest.xml:17:1-35:12
+MERGED from [androidx.transition:transition:1.5.0] /home/faisal/.gradle/caches/9.8.2/transforms/f183363e4f0b3c520b679116abf891f9/transformed/transition-1.5.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.dynamicanimation:dynamicanimation:1.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/3609e7217d09f6f116a5aa2805b53b9e/transformed/dynamicanimation-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.legacy:legacy-support-core-utils:1.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/431284af0e2531192cad8bc173092de7/transformed/legacy-support-core-utils-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.loader:loader:1.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/15b7436484eb566e20b177889ad21fc6/transformed/loader-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-livedata:2.6.2] /home/faisal/.gradle/caches/9.8.2/transforms/86df3e7321c3ba342e6df2ba01f1eb64/transformed/lifecycle-livedata-2.6.2/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-viewmodel:2.6.2] /home/faisal/.gradle/caches/9.8.2/transforms/813a20933f503bc68d7f364b50b5e069/transformed/lifecycle-viewmodel-2.6.2/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-process:2.6.2] /home/faisal/.gradle/caches/9.8.2/transforms/f48596cc971df28b224f62ee490de0c6/transformed/lifecycle-process-2.6.2/AndroidManifest.xml:17:1-35:12
+MERGED from [androidx.lifecycle:lifecycle-livedata-core:2.6.2] /home/faisal/.gradle/caches/9.8.2/transforms/2cfefaa63e4990a182987e771cb291d1/transformed/lifecycle-livedata-core-2.6.2/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-runtime:2.6.2] /home/faisal/.gradle/caches/9.8.2/transforms/adefffce0e9b327b2bf50f44bffc589e/transformed/lifecycle-runtime-2.6.2/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-savedstate:2.6.2] /home/faisal/.gradle/caches/9.8.2/transforms/70344fdcd4f7e25161ac24580e7773d3/transformed/lifecycle-viewmodel-savedstate-2.6.2/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.core:core-ktx:1.13.0] /home/faisal/.gradle/caches/9.8.2/transforms/fcebe922a5531884238fe6f84baef68c/transformed/core-ktx-1.13.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.drawerlayout:drawerlayout:1.1.1] /home/faisal/.gradle/caches/9.8.2/transforms/1f8f46ecd260d2c7c7dcecd13a30f34b/transformed/drawerlayout-1.1.1/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.coordinatorlayout:coordinatorlayout:1.1.0] /home/faisal/.gradle/caches/9.8.2/transforms/8e217bb9b5848cbe0971ba025440a4a8/transformed/coordinatorlayout-1.1.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.vectordrawable:vectordrawable-animated:1.1.0] /home/faisal/.gradle/caches/9.8.2/transforms/651055719d20cf3fac0b2bfee9ff82bb/transformed/vectordrawable-animated-1.1.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.vectordrawable:vectordrawable:1.1.0] /home/faisal/.gradle/caches/9.8.2/transforms/e1018b0311fc444a57d396ca24040527/transformed/vectordrawable-1.1.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.viewpager:viewpager:1.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/8e1812fdc09930a2e07d3b15a770f505/transformed/viewpager-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.recyclerview:recyclerview:1.1.0] /home/faisal/.gradle/caches/9.8.2/transforms/db49d0116176cad7d091f7ef302959bc/transformed/recyclerview-1.1.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.customview:customview:1.1.0] /home/faisal/.gradle/caches/9.8.2/transforms/94f92f0640510a98de5c057bbc87c5fb/transformed/customview-1.1.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.core:core:1.13.0] /home/faisal/.gradle/caches/9.8.2/transforms/21810794353c752bee8a75cd47d13d2a/transformed/core-1.13.0/AndroidManifest.xml:17:1-30:12
+MERGED from [androidx.annotation:annotation-experimental:1.4.0] /home/faisal/.gradle/caches/9.8.2/transforms/0a37aad70763a1f3304f6f317fd678d8/transformed/annotation-experimental-1.4.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.cursoradapter:cursoradapter:1.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/3b0cf1e2e12ecbd43a628f0777f02d5c/transformed/cursoradapter-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:17:1-55:12
+MERGED from [androidx.cardview:cardview:1.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/20d357d79122cca354af9b49aecbf065/transformed/cardview-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.interpolator:interpolator:1.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/43440361bbf9a7bfc70c8b74d536bdbe/transformed/interpolator-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/faisal/.gradle/caches/9.8.2/transforms/754a9dad8b73848e56260d7cae92ad5e/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:17:1-27:12
+MERGED from [androidx.startup:startup-runtime:1.1.1] /home/faisal/.gradle/caches/9.8.2/transforms/86464d8422f58696ebcf40ac0912baab/transformed/startup-runtime-1.1.1/AndroidManifest.xml:17:1-33:12
+MERGED from [androidx.tracing:tracing:1.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/790674dd9494086f58362e05df3f77f7/transformed/tracing-1.0.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.arch.core:core-runtime:2.2.0] /home/faisal/.gradle/caches/9.8.2/transforms/672993a91d2352e6ec782579cab87cfb/transformed/core-runtime-2.2.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.documentfile:documentfile:1.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/a6656fbb7e5c9efa6e09a9d710017f6a/transformed/documentfile-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.localbroadcastmanager:localbroadcastmanager:1.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/c13fa611bb73902833a739872a1ad0a5/transformed/localbroadcastmanager-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.print:print:1.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/b3cd599fe025574bdfe465a958b4b4dc/transformed/print-1.0.0/AndroidManifest.xml:17:1-22:12
 MERGED from [io.github.libxposed:service:102.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/6b0a8586a24cfbbe54197cb2ee970b0b/transformed/service-102.0.0/AndroidManifest.xml:2:1-16:12
 MERGED from [io.github.libxposed:interface:102.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/b7cbfae7dffb3b30db8709b85b2cf603/transformed/interface-102.0.0/AndroidManifest.xml:2:1-7:12
 	package
@@ -15,50 +56,152 @@ MERGED from [io.github.libxposed:interface:102.0.0] /home/faisal/.gradle/caches/
 	xmlns:android
 		ADDED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:2:11-69
 application
-ADDED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:4:5-23:19
-INJECTED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:4:5-23:19
+ADDED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:4:5-24:19
+INJECTED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:4:5-24:19
+MERGED from [com.google.android.material:material:1.12.0] /home/faisal/.gradle/caches/9.8.2/transforms/209a11a8984b9a79e063b31fda15c256/transformed/material-1.12.0/AndroidManifest.xml:22:5-20
+MERGED from [com.google.android.material:material:1.12.0] /home/faisal/.gradle/caches/9.8.2/transforms/209a11a8984b9a79e063b31fda15c256/transformed/material-1.12.0/AndroidManifest.xml:22:5-20
+MERGED from [androidx.constraintlayout:constraintlayout:2.0.1] /home/faisal/.gradle/caches/9.8.2/transforms/24fbab7812f96fe83a4443c0fbd1440b/transformed/constraintlayout-2.0.1/AndroidManifest.xml:9:5-20
+MERGED from [androidx.constraintlayout:constraintlayout:2.0.1] /home/faisal/.gradle/caches/9.8.2/transforms/24fbab7812f96fe83a4443c0fbd1440b/transformed/constraintlayout-2.0.1/AndroidManifest.xml:9:5-20
+MERGED from [androidx.emoji2:emoji2:1.3.0] /home/faisal/.gradle/caches/9.8.2/transforms/abf9be83396aad9b7097e020879cdcb1/transformed/emoji2-1.3.0/AndroidManifest.xml:23:5-33:19
+MERGED from [androidx.emoji2:emoji2:1.3.0] /home/faisal/.gradle/caches/9.8.2/transforms/abf9be83396aad9b7097e020879cdcb1/transformed/emoji2-1.3.0/AndroidManifest.xml:23:5-33:19
+MERGED from [androidx.lifecycle:lifecycle-process:2.6.2] /home/faisal/.gradle/caches/9.8.2/transforms/f48596cc971df28b224f62ee490de0c6/transformed/lifecycle-process-2.6.2/AndroidManifest.xml:23:5-33:19
+MERGED from [androidx.lifecycle:lifecycle-process:2.6.2] /home/faisal/.gradle/caches/9.8.2/transforms/f48596cc971df28b224f62ee490de0c6/transformed/lifecycle-process-2.6.2/AndroidManifest.xml:23:5-33:19
+MERGED from [androidx.core:core:1.13.0] /home/faisal/.gradle/caches/9.8.2/transforms/21810794353c752bee8a75cd47d13d2a/transformed/core-1.13.0/AndroidManifest.xml:28:5-89
+MERGED from [androidx.core:core:1.13.0] /home/faisal/.gradle/caches/9.8.2/transforms/21810794353c752bee8a75cd47d13d2a/transformed/core-1.13.0/AndroidManifest.xml:28:5-89
+MERGED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:23:5-53:19
+MERGED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:23:5-53:19
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/faisal/.gradle/caches/9.8.2/transforms/754a9dad8b73848e56260d7cae92ad5e/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:24:5-25:19
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/faisal/.gradle/caches/9.8.2/transforms/754a9dad8b73848e56260d7cae92ad5e/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:24:5-25:19
+MERGED from [androidx.startup:startup-runtime:1.1.1] /home/faisal/.gradle/caches/9.8.2/transforms/86464d8422f58696ebcf40ac0912baab/transformed/startup-runtime-1.1.1/AndroidManifest.xml:25:5-31:19
+MERGED from [androidx.startup:startup-runtime:1.1.1] /home/faisal/.gradle/caches/9.8.2/transforms/86464d8422f58696ebcf40ac0912baab/transformed/startup-runtime-1.1.1/AndroidManifest.xml:25:5-31:19
 MERGED from [io.github.libxposed:service:102.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/6b0a8586a24cfbbe54197cb2ee970b0b/transformed/service-102.0.0/AndroidManifest.xml:8:5-14:19
 MERGED from [io.github.libxposed:service:102.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/6b0a8586a24cfbbe54197cb2ee970b0b/transformed/service-102.0.0/AndroidManifest.xml:8:5-14:19
 	android:extractNativeLibs
 		INJECTED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml
+	android:appComponentFactory
+		ADDED from [androidx.core:core:1.13.0] /home/faisal/.gradle/caches/9.8.2/transforms/21810794353c752bee8a75cd47d13d2a/transformed/core-1.13.0/AndroidManifest.xml:28:18-86
 	android:label
 		ADDED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:7:9-44
 	android:allowBackup
 		ADDED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:5:9-36
 	android:description
 		ADDED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:6:9-57
+	android:theme
+		ADDED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:8:9-45
 activity#com.faisal.notifix.SettingsActivity
-ADDED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:9:9-21:20
+ADDED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:10:9-22:20
 	android:label
-		ADDED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:12:13-48
+		ADDED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:13:13-48
 	android:exported
-		ADDED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:11:13-36
+		ADDED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:12:13-36
 	android:name
-		ADDED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:10:13-45
+		ADDED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:11:13-45
 intent-filter#action:name:android.intent.action.MAIN+category:name:android.intent.category.LAUNCHER
-ADDED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:13:13-16:29
+ADDED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:14:13-17:29
 action#android.intent.action.MAIN
-ADDED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:14:17-69
+ADDED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:15:17-69
 	android:name
-		ADDED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:14:25-66
+		ADDED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:15:25-66
 category#android.intent.category.LAUNCHER
-ADDED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:15:17-77
+ADDED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:16:17-77
 	android:name
-		ADDED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:15:27-74
+		ADDED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:16:27-74
 intent-filter#action:name:android.intent.action.APPLICATION_PREFERENCES+category:name:android.intent.category.DEFAULT
-ADDED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:17:13-20:29
+ADDED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:18:13-21:29
 action#android.intent.action.APPLICATION_PREFERENCES
-ADDED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:18:17-88
+ADDED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:19:17-88
 	android:name
-		ADDED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:18:25-85
+		ADDED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:19:25-85
 category#android.intent.category.DEFAULT
-ADDED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:19:17-76
+ADDED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:20:17-76
 	android:name
-		ADDED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:19:27-73
+		ADDED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:20:27-73
 uses-sdk
 INJECTED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml reason: use-sdk injection requested
 INJECTED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml
 INJECTED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml
+MERGED from [com.google.android.material:material:1.12.0] /home/faisal/.gradle/caches/9.8.2/transforms/209a11a8984b9a79e063b31fda15c256/transformed/material-1.12.0/AndroidManifest.xml:20:5-44
+MERGED from [com.google.android.material:material:1.12.0] /home/faisal/.gradle/caches/9.8.2/transforms/209a11a8984b9a79e063b31fda15c256/transformed/material-1.12.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.appcompat:appcompat-resources:1.7.0] /home/faisal/.gradle/caches/9.8.2/transforms/b3a8619456b05f4c7c6f379d63ac86c7/transformed/appcompat-resources-1.7.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.appcompat:appcompat-resources:1.7.0] /home/faisal/.gradle/caches/9.8.2/transforms/b3a8619456b05f4c7c6f379d63ac86c7/transformed/appcompat-resources-1.7.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.constraintlayout:constraintlayout:2.0.1] /home/faisal/.gradle/caches/9.8.2/transforms/24fbab7812f96fe83a4443c0fbd1440b/transformed/constraintlayout-2.0.1/AndroidManifest.xml:5:5-7:41
+MERGED from [androidx.constraintlayout:constraintlayout:2.0.1] /home/faisal/.gradle/caches/9.8.2/transforms/24fbab7812f96fe83a4443c0fbd1440b/transformed/constraintlayout-2.0.1/AndroidManifest.xml:5:5-7:41
+MERGED from [androidx.appcompat:appcompat:1.7.0] /home/faisal/.gradle/caches/9.8.2/transforms/c74be6dabc3fe1095acb0fc797ab97ea/transformed/appcompat-1.7.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.appcompat:appcompat:1.7.0] /home/faisal/.gradle/caches/9.8.2/transforms/c74be6dabc3fe1095acb0fc797ab97ea/transformed/appcompat-1.7.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.viewpager2:viewpager2:1.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/b3ab49368cb7d0ea91f7636f748f382d/transformed/viewpager2-1.0.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.viewpager2:viewpager2:1.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/b3ab49368cb7d0ea91f7636f748f382d/transformed/viewpager2-1.0.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.fragment:fragment:1.5.4] /home/faisal/.gradle/caches/9.8.2/transforms/43db4db1c0205c1c3549b8996793e5f5/transformed/fragment-1.5.4/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.fragment:fragment:1.5.4] /home/faisal/.gradle/caches/9.8.2/transforms/43db4db1c0205c1c3549b8996793e5f5/transformed/fragment-1.5.4/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.activity:activity:1.8.0] /home/faisal/.gradle/caches/9.8.2/transforms/7255595e676856bd2e6b5c03b7bdc4d7/transformed/activity-1.8.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.activity:activity:1.8.0] /home/faisal/.gradle/caches/9.8.2/transforms/7255595e676856bd2e6b5c03b7bdc4d7/transformed/activity-1.8.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.savedstate:savedstate:1.2.1] /home/faisal/.gradle/caches/9.8.2/transforms/c86af78b346d41431413ca0a5f7b91b1/transformed/savedstate-1.2.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.savedstate:savedstate:1.2.1] /home/faisal/.gradle/caches/9.8.2/transforms/c86af78b346d41431413ca0a5f7b91b1/transformed/savedstate-1.2.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.emoji2:emoji2-views-helper:1.3.0] /home/faisal/.gradle/caches/9.8.2/transforms/053feb7b014f467acfdd8f26d16a8f06/transformed/emoji2-views-helper-1.3.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.emoji2:emoji2-views-helper:1.3.0] /home/faisal/.gradle/caches/9.8.2/transforms/053feb7b014f467acfdd8f26d16a8f06/transformed/emoji2-views-helper-1.3.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.emoji2:emoji2:1.3.0] /home/faisal/.gradle/caches/9.8.2/transforms/abf9be83396aad9b7097e020879cdcb1/transformed/emoji2-1.3.0/AndroidManifest.xml:21:5-44
+MERGED from [androidx.emoji2:emoji2:1.3.0] /home/faisal/.gradle/caches/9.8.2/transforms/abf9be83396aad9b7097e020879cdcb1/transformed/emoji2-1.3.0/AndroidManifest.xml:21:5-44
+MERGED from [androidx.transition:transition:1.5.0] /home/faisal/.gradle/caches/9.8.2/transforms/f183363e4f0b3c520b679116abf891f9/transformed/transition-1.5.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.transition:transition:1.5.0] /home/faisal/.gradle/caches/9.8.2/transforms/f183363e4f0b3c520b679116abf891f9/transformed/transition-1.5.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.dynamicanimation:dynamicanimation:1.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/3609e7217d09f6f116a5aa2805b53b9e/transformed/dynamicanimation-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.dynamicanimation:dynamicanimation:1.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/3609e7217d09f6f116a5aa2805b53b9e/transformed/dynamicanimation-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.legacy:legacy-support-core-utils:1.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/431284af0e2531192cad8bc173092de7/transformed/legacy-support-core-utils-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.legacy:legacy-support-core-utils:1.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/431284af0e2531192cad8bc173092de7/transformed/legacy-support-core-utils-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.loader:loader:1.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/15b7436484eb566e20b177889ad21fc6/transformed/loader-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.loader:loader:1.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/15b7436484eb566e20b177889ad21fc6/transformed/loader-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata:2.6.2] /home/faisal/.gradle/caches/9.8.2/transforms/86df3e7321c3ba342e6df2ba01f1eb64/transformed/lifecycle-livedata-2.6.2/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata:2.6.2] /home/faisal/.gradle/caches/9.8.2/transforms/86df3e7321c3ba342e6df2ba01f1eb64/transformed/lifecycle-livedata-2.6.2/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel:2.6.2] /home/faisal/.gradle/caches/9.8.2/transforms/813a20933f503bc68d7f364b50b5e069/transformed/lifecycle-viewmodel-2.6.2/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel:2.6.2] /home/faisal/.gradle/caches/9.8.2/transforms/813a20933f503bc68d7f364b50b5e069/transformed/lifecycle-viewmodel-2.6.2/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-process:2.6.2] /home/faisal/.gradle/caches/9.8.2/transforms/f48596cc971df28b224f62ee490de0c6/transformed/lifecycle-process-2.6.2/AndroidManifest.xml:21:5-44
+MERGED from [androidx.lifecycle:lifecycle-process:2.6.2] /home/faisal/.gradle/caches/9.8.2/transforms/f48596cc971df28b224f62ee490de0c6/transformed/lifecycle-process-2.6.2/AndroidManifest.xml:21:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata-core:2.6.2] /home/faisal/.gradle/caches/9.8.2/transforms/2cfefaa63e4990a182987e771cb291d1/transformed/lifecycle-livedata-core-2.6.2/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata-core:2.6.2] /home/faisal/.gradle/caches/9.8.2/transforms/2cfefaa63e4990a182987e771cb291d1/transformed/lifecycle-livedata-core-2.6.2/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime:2.6.2] /home/faisal/.gradle/caches/9.8.2/transforms/adefffce0e9b327b2bf50f44bffc589e/transformed/lifecycle-runtime-2.6.2/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime:2.6.2] /home/faisal/.gradle/caches/9.8.2/transforms/adefffce0e9b327b2bf50f44bffc589e/transformed/lifecycle-runtime-2.6.2/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-savedstate:2.6.2] /home/faisal/.gradle/caches/9.8.2/transforms/70344fdcd4f7e25161ac24580e7773d3/transformed/lifecycle-viewmodel-savedstate-2.6.2/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-savedstate:2.6.2] /home/faisal/.gradle/caches/9.8.2/transforms/70344fdcd4f7e25161ac24580e7773d3/transformed/lifecycle-viewmodel-savedstate-2.6.2/AndroidManifest.xml:20:5-44
+MERGED from [androidx.core:core-ktx:1.13.0] /home/faisal/.gradle/caches/9.8.2/transforms/fcebe922a5531884238fe6f84baef68c/transformed/core-ktx-1.13.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.core:core-ktx:1.13.0] /home/faisal/.gradle/caches/9.8.2/transforms/fcebe922a5531884238fe6f84baef68c/transformed/core-ktx-1.13.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.drawerlayout:drawerlayout:1.1.1] /home/faisal/.gradle/caches/9.8.2/transforms/1f8f46ecd260d2c7c7dcecd13a30f34b/transformed/drawerlayout-1.1.1/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.drawerlayout:drawerlayout:1.1.1] /home/faisal/.gradle/caches/9.8.2/transforms/1f8f46ecd260d2c7c7dcecd13a30f34b/transformed/drawerlayout-1.1.1/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.coordinatorlayout:coordinatorlayout:1.1.0] /home/faisal/.gradle/caches/9.8.2/transforms/8e217bb9b5848cbe0971ba025440a4a8/transformed/coordinatorlayout-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.coordinatorlayout:coordinatorlayout:1.1.0] /home/faisal/.gradle/caches/9.8.2/transforms/8e217bb9b5848cbe0971ba025440a4a8/transformed/coordinatorlayout-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.vectordrawable:vectordrawable-animated:1.1.0] /home/faisal/.gradle/caches/9.8.2/transforms/651055719d20cf3fac0b2bfee9ff82bb/transformed/vectordrawable-animated-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.vectordrawable:vectordrawable-animated:1.1.0] /home/faisal/.gradle/caches/9.8.2/transforms/651055719d20cf3fac0b2bfee9ff82bb/transformed/vectordrawable-animated-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.vectordrawable:vectordrawable:1.1.0] /home/faisal/.gradle/caches/9.8.2/transforms/e1018b0311fc444a57d396ca24040527/transformed/vectordrawable-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.vectordrawable:vectordrawable:1.1.0] /home/faisal/.gradle/caches/9.8.2/transforms/e1018b0311fc444a57d396ca24040527/transformed/vectordrawable-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.viewpager:viewpager:1.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/8e1812fdc09930a2e07d3b15a770f505/transformed/viewpager-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.viewpager:viewpager:1.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/8e1812fdc09930a2e07d3b15a770f505/transformed/viewpager-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.recyclerview:recyclerview:1.1.0] /home/faisal/.gradle/caches/9.8.2/transforms/db49d0116176cad7d091f7ef302959bc/transformed/recyclerview-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.recyclerview:recyclerview:1.1.0] /home/faisal/.gradle/caches/9.8.2/transforms/db49d0116176cad7d091f7ef302959bc/transformed/recyclerview-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.customview:customview:1.1.0] /home/faisal/.gradle/caches/9.8.2/transforms/94f92f0640510a98de5c057bbc87c5fb/transformed/customview-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.customview:customview:1.1.0] /home/faisal/.gradle/caches/9.8.2/transforms/94f92f0640510a98de5c057bbc87c5fb/transformed/customview-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.core:core:1.13.0] /home/faisal/.gradle/caches/9.8.2/transforms/21810794353c752bee8a75cd47d13d2a/transformed/core-1.13.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.core:core:1.13.0] /home/faisal/.gradle/caches/9.8.2/transforms/21810794353c752bee8a75cd47d13d2a/transformed/core-1.13.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.annotation:annotation-experimental:1.4.0] /home/faisal/.gradle/caches/9.8.2/transforms/0a37aad70763a1f3304f6f317fd678d8/transformed/annotation-experimental-1.4.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.annotation:annotation-experimental:1.4.0] /home/faisal/.gradle/caches/9.8.2/transforms/0a37aad70763a1f3304f6f317fd678d8/transformed/annotation-experimental-1.4.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.cursoradapter:cursoradapter:1.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/3b0cf1e2e12ecbd43a628f0777f02d5c/transformed/cursoradapter-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.cursoradapter:cursoradapter:1.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/3b0cf1e2e12ecbd43a628f0777f02d5c/transformed/cursoradapter-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:21:5-44
+MERGED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:21:5-44
+MERGED from [androidx.cardview:cardview:1.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/20d357d79122cca354af9b49aecbf065/transformed/cardview-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.cardview:cardview:1.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/20d357d79122cca354af9b49aecbf065/transformed/cardview-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.interpolator:interpolator:1.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/43440361bbf9a7bfc70c8b74d536bdbe/transformed/interpolator-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.interpolator:interpolator:1.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/43440361bbf9a7bfc70c8b74d536bdbe/transformed/interpolator-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/faisal/.gradle/caches/9.8.2/transforms/754a9dad8b73848e56260d7cae92ad5e/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/faisal/.gradle/caches/9.8.2/transforms/754a9dad8b73848e56260d7cae92ad5e/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.startup:startup-runtime:1.1.1] /home/faisal/.gradle/caches/9.8.2/transforms/86464d8422f58696ebcf40ac0912baab/transformed/startup-runtime-1.1.1/AndroidManifest.xml:21:5-23:41
+MERGED from [androidx.startup:startup-runtime:1.1.1] /home/faisal/.gradle/caches/9.8.2/transforms/86464d8422f58696ebcf40ac0912baab/transformed/startup-runtime-1.1.1/AndroidManifest.xml:21:5-23:41
+MERGED from [androidx.tracing:tracing:1.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/790674dd9494086f58362e05df3f77f7/transformed/tracing-1.0.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.tracing:tracing:1.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/790674dd9494086f58362e05df3f77f7/transformed/tracing-1.0.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.arch.core:core-runtime:2.2.0] /home/faisal/.gradle/caches/9.8.2/transforms/672993a91d2352e6ec782579cab87cfb/transformed/core-runtime-2.2.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.arch.core:core-runtime:2.2.0] /home/faisal/.gradle/caches/9.8.2/transforms/672993a91d2352e6ec782579cab87cfb/transformed/core-runtime-2.2.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.documentfile:documentfile:1.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/a6656fbb7e5c9efa6e09a9d710017f6a/transformed/documentfile-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.documentfile:documentfile:1.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/a6656fbb7e5c9efa6e09a9d710017f6a/transformed/documentfile-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.localbroadcastmanager:localbroadcastmanager:1.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/c13fa611bb73902833a739872a1ad0a5/transformed/localbroadcastmanager-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.localbroadcastmanager:localbroadcastmanager:1.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/c13fa611bb73902833a739872a1ad0a5/transformed/localbroadcastmanager-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.print:print:1.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/b3cd599fe025574bdfe465a958b4b4dc/transformed/print-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.print:print:1.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/b3cd599fe025574bdfe465a958b4b4dc/transformed/print-1.0.0/AndroidManifest.xml:20:5-44
 MERGED from [io.github.libxposed:service:102.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/6b0a8586a24cfbbe54197cb2ee970b0b/transformed/service-102.0.0/AndroidManifest.xml:6:5-44
 MERGED from [io.github.libxposed:service:102.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/6b0a8586a24cfbbe54197cb2ee970b0b/transformed/service-102.0.0/AndroidManifest.xml:6:5-44
 MERGED from [io.github.libxposed:interface:102.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/b7cbfae7dffb3b30db8709b85b2cf603/transformed/interface-102.0.0/AndroidManifest.xml:5:5-44
@@ -67,6 +210,96 @@ MERGED from [io.github.libxposed:interface:102.0.0] /home/faisal/.gradle/caches/
 		INJECTED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml
 	android:minSdkVersion
 		INJECTED from /home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml
+provider#androidx.startup.InitializationProvider
+ADDED from [androidx.emoji2:emoji2:1.3.0] /home/faisal/.gradle/caches/9.8.2/transforms/abf9be83396aad9b7097e020879cdcb1/transformed/emoji2-1.3.0/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.lifecycle:lifecycle-process:2.6.2] /home/faisal/.gradle/caches/9.8.2/transforms/f48596cc971df28b224f62ee490de0c6/transformed/lifecycle-process-2.6.2/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.lifecycle:lifecycle-process:2.6.2] /home/faisal/.gradle/caches/9.8.2/transforms/f48596cc971df28b224f62ee490de0c6/transformed/lifecycle-process-2.6.2/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.startup:startup-runtime:1.1.1] /home/faisal/.gradle/caches/9.8.2/transforms/86464d8422f58696ebcf40ac0912baab/transformed/startup-runtime-1.1.1/AndroidManifest.xml:26:9-30:34
+MERGED from [androidx.startup:startup-runtime:1.1.1] /home/faisal/.gradle/caches/9.8.2/transforms/86464d8422f58696ebcf40ac0912baab/transformed/startup-runtime-1.1.1/AndroidManifest.xml:26:9-30:34
+	tools:node
+		ADDED from [androidx.emoji2:emoji2:1.3.0] /home/faisal/.gradle/caches/9.8.2/transforms/abf9be83396aad9b7097e020879cdcb1/transformed/emoji2-1.3.0/AndroidManifest.xml:28:13-31
+	android:authorities
+		ADDED from [androidx.emoji2:emoji2:1.3.0] /home/faisal/.gradle/caches/9.8.2/transforms/abf9be83396aad9b7097e020879cdcb1/transformed/emoji2-1.3.0/AndroidManifest.xml:26:13-68
+	android:exported
+		ADDED from [androidx.emoji2:emoji2:1.3.0] /home/faisal/.gradle/caches/9.8.2/transforms/abf9be83396aad9b7097e020879cdcb1/transformed/emoji2-1.3.0/AndroidManifest.xml:27:13-37
+	android:name
+		ADDED from [androidx.emoji2:emoji2:1.3.0] /home/faisal/.gradle/caches/9.8.2/transforms/abf9be83396aad9b7097e020879cdcb1/transformed/emoji2-1.3.0/AndroidManifest.xml:25:13-67
+meta-data#androidx.emoji2.text.EmojiCompatInitializer
+ADDED from [androidx.emoji2:emoji2:1.3.0] /home/faisal/.gradle/caches/9.8.2/transforms/abf9be83396aad9b7097e020879cdcb1/transformed/emoji2-1.3.0/AndroidManifest.xml:29:13-31:52
+	android:value
+		ADDED from [androidx.emoji2:emoji2:1.3.0] /home/faisal/.gradle/caches/9.8.2/transforms/abf9be83396aad9b7097e020879cdcb1/transformed/emoji2-1.3.0/AndroidManifest.xml:31:17-49
+	android:name
+		ADDED from [androidx.emoji2:emoji2:1.3.0] /home/faisal/.gradle/caches/9.8.2/transforms/abf9be83396aad9b7097e020879cdcb1/transformed/emoji2-1.3.0/AndroidManifest.xml:30:17-75
+meta-data#androidx.lifecycle.ProcessLifecycleInitializer
+ADDED from [androidx.lifecycle:lifecycle-process:2.6.2] /home/faisal/.gradle/caches/9.8.2/transforms/f48596cc971df28b224f62ee490de0c6/transformed/lifecycle-process-2.6.2/AndroidManifest.xml:29:13-31:52
+	android:value
+		ADDED from [androidx.lifecycle:lifecycle-process:2.6.2] /home/faisal/.gradle/caches/9.8.2/transforms/f48596cc971df28b224f62ee490de0c6/transformed/lifecycle-process-2.6.2/AndroidManifest.xml:31:17-49
+	android:name
+		ADDED from [androidx.lifecycle:lifecycle-process:2.6.2] /home/faisal/.gradle/caches/9.8.2/transforms/f48596cc971df28b224f62ee490de0c6/transformed/lifecycle-process-2.6.2/AndroidManifest.xml:30:17-78
+permission#${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+ADDED from [androidx.core:core:1.13.0] /home/faisal/.gradle/caches/9.8.2/transforms/21810794353c752bee8a75cd47d13d2a/transformed/core-1.13.0/AndroidManifest.xml:22:5-24:47
+	android:protectionLevel
+		ADDED from [androidx.core:core:1.13.0] /home/faisal/.gradle/caches/9.8.2/transforms/21810794353c752bee8a75cd47d13d2a/transformed/core-1.13.0/AndroidManifest.xml:24:9-44
+	android:name
+		ADDED from [androidx.core:core:1.13.0] /home/faisal/.gradle/caches/9.8.2/transforms/21810794353c752bee8a75cd47d13d2a/transformed/core-1.13.0/AndroidManifest.xml:23:9-81
+permission#com.faisal.notifix.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+ADDED from [androidx.core:core:1.13.0] /home/faisal/.gradle/caches/9.8.2/transforms/21810794353c752bee8a75cd47d13d2a/transformed/core-1.13.0/AndroidManifest.xml:22:5-24:47
+	android:protectionLevel
+		ADDED from [androidx.core:core:1.13.0] /home/faisal/.gradle/caches/9.8.2/transforms/21810794353c752bee8a75cd47d13d2a/transformed/core-1.13.0/AndroidManifest.xml:24:9-44
+	android:name
+		ADDED from [androidx.core:core:1.13.0] /home/faisal/.gradle/caches/9.8.2/transforms/21810794353c752bee8a75cd47d13d2a/transformed/core-1.13.0/AndroidManifest.xml:23:9-81
+uses-permission#${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+ADDED from [androidx.core:core:1.13.0] /home/faisal/.gradle/caches/9.8.2/transforms/21810794353c752bee8a75cd47d13d2a/transformed/core-1.13.0/AndroidManifest.xml:26:5-97
+	android:name
+		ADDED from [androidx.core:core:1.13.0] /home/faisal/.gradle/caches/9.8.2/transforms/21810794353c752bee8a75cd47d13d2a/transformed/core-1.13.0/AndroidManifest.xml:26:22-94
+uses-permission#com.faisal.notifix.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+ADDED from [androidx.core:core:1.13.0] /home/faisal/.gradle/caches/9.8.2/transforms/21810794353c752bee8a75cd47d13d2a/transformed/core-1.13.0/AndroidManifest.xml:26:5-97
+	android:name
+		ADDED from [androidx.core:core:1.13.0] /home/faisal/.gradle/caches/9.8.2/transforms/21810794353c752bee8a75cd47d13d2a/transformed/core-1.13.0/AndroidManifest.xml:26:22-94
+meta-data#androidx.profileinstaller.ProfileInstallerInitializer
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:29:13-31:52
+	android:value
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:31:17-49
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:30:17-85
+receiver#androidx.profileinstaller.ProfileInstallReceiver
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:34:9-52:20
+	android:enabled
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:37:13-35
+	android:exported
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:38:13-36
+	android:permission
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:39:13-57
+	android:directBootAware
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:36:13-44
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:35:13-76
+intent-filter#action:name:androidx.profileinstaller.action.INSTALL_PROFILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:40:13-42:29
+action#androidx.profileinstaller.action.INSTALL_PROFILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:41:17-91
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:41:25-88
+intent-filter#action:name:androidx.profileinstaller.action.SKIP_FILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:43:13-45:29
+action#androidx.profileinstaller.action.SKIP_FILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:44:17-85
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:44:25-82
+intent-filter#action:name:androidx.profileinstaller.action.SAVE_PROFILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:46:13-48:29
+action#androidx.profileinstaller.action.SAVE_PROFILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:47:17-88
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:47:25-85
+intent-filter#action:name:androidx.profileinstaller.action.BENCHMARK_OPERATION
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:49:13-51:29
+action#androidx.profileinstaller.action.BENCHMARK_OPERATION
+ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:50:17-95
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.3.1] /home/faisal/.gradle/caches/9.8.2/transforms/712ade222c88372e6a955569200d8299/transformed/profileinstaller-1.3.1/AndroidManifest.xml:50:25-92
 provider#io.github.libxposed.service.XposedProvider
 ADDED from [io.github.libxposed:service:102.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/6b0a8586a24cfbbe54197cb2ee970b0b/transformed/service-102.0.0/AndroidManifest.xml:9:9-13:54
 	android:authorities

@@ -1,3 +1,4 @@
 com.faisal.notifix
 string module_description
 string module_name
+style Theme_Notifix

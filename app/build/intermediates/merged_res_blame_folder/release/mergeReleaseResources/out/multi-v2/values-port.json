@@ -1,0 +1,19 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.faisal.notifix.app-mergeReleaseResources-28:/values-port/values-port.xml",
+            "map": [
+                {
+                    "source": "/home/faisal/.gradle/caches/9.8.2/transforms/c74be6dabc3fe1095acb0fc797ab97ea/transformed/appcompat-1.7.0/res/values-port/values-port.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endColumns": "55",
+                        "endOffsets": "106"
+                    }
+                }
+            ]
+        }
+    ]
+}
