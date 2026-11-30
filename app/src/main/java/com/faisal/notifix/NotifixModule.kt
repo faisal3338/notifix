@@ -1,6 +1,9 @@
 package com.faisal.notifix
 
+import android.content.SharedPreferences
+import android.os.Build
 import android.util.Log
+import com.faisal.notifix.hooks.DualStatusBarHook
 import com.faisal.notifix.hooks.HeadsUpNewestOnlyHook
 import com.faisal.notifix.hooks.SystemServerSortHook
 import com.faisal.notifix.hooks.SystemUiSortHook
@@ -16,6 +19,8 @@ import io.github.libxposed.api.XposedModuleInterface.PackageReadyParam
  *    across system_server (RankingHelper) and SystemUI (ShadeListBuilder).
  * 2. Heads-Up Newest Only (HeadsUpCoordinator) so group updates show only the newest child
  *    notification as a compact heads-up card instead of expanding the entire group summary.
+ * 3. Dual Status Bar (StatusBarWindowControllerImpl, PhoneStatusBarView, CollapsedStatusBarFragment)
+ *    adding a dedicated second row below the system status bar for notification icons.
  */
 class NotifixModule : XposedModule() {
 
@@ -27,18 +32,41 @@ class NotifixModule : XposedModule() {
     }
 
     override fun onModuleLoaded(param: ModuleLoadedParam) {
-        logInfo(TAG, "Module loaded in process=${param.processName}, framework=$frameworkName ($frameworkVersion)")
+        logInfo(
+            TAG,
+            "Module loaded in process=${param.processName}, framework=$frameworkName ($frameworkVersion), " +
+                "sdk=${Build.VERSION.SDK_INT}, build=${Build.DISPLAY}"
+        )
     }
 
     override fun onPackageReady(param: PackageReadyParam) {
         if (!param.isFirstPackage) return
 
+        val prefs = safeRemotePreferences()
         when (param.packageName) {
-            PKG_ANDROID -> SystemServerSortHook.init(this, param.classLoader)
-            PKG_SYSTEMUI -> {
-                SystemUiSortHook.init(this, param.classLoader)
-                HeadsUpNewestOnlyHook.init(this, param.classLoader)
+            PKG_ANDROID -> {
+                if (NotifixPrefs.isSortEnabled(prefs)) {
+                    SystemServerSortHook.init(this, param.classLoader)
+                }
             }
+            PKG_SYSTEMUI -> {
+                if (NotifixPrefs.isSortEnabled(prefs)) {
+                    SystemUiSortHook.init(this, param.classLoader)
+                }
+                if (NotifixPrefs.isHeadsUpNewestEnabled(prefs)) {
+                    HeadsUpNewestOnlyHook.init(this, param.classLoader)
+                }
+                DualStatusBarHook.init(this, param.classLoader, prefs)
+            }
+        }
+    }
+
+    internal fun safeRemotePreferences(): SharedPreferences? {
+        return try {
+            getRemotePreferences(NotifixPrefs.PREFS_GROUP)
+        } catch (t: Throwable) {
+            logWarn(TAG, "getRemotePreferences failed, using defaults: ${t.message}")
+            null
         }
     }
 

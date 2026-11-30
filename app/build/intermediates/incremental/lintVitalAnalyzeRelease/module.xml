@@ -6,9 +6,9 @@
     maven="Notifix:app:unspecified"
     agpVersion="9.4.1"
     buildFolder="build"
-    bootClassPath="/home/faisal/Android/Sdk/platforms/android-36/android.jar:/home/faisal/Android/Sdk/build-tools/36.0.0/core-lambda-stubs.jar"
+    bootClassPath="/home/faisal/Android/Sdk/platforms/android-37.0/android.jar:/home/faisal/Android/Sdk/build-tools/36.0.0/core-lambda-stubs.jar"
     javaSourceLevel="17"
-    compileTarget="android-36"
+    compileTarget="android-37.0"
     neverShrinking="true"
     highlightGradualR8Api="false">
   <lintOptions

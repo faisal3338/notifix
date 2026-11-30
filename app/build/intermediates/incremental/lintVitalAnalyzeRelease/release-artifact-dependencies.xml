@@ -1,6 +1,6 @@
 <dependencies>
   <compile
-      roots="org.jetbrains.kotlin:kotlin-stdlib:2.2.10@jar,io.github.libxposed:api:102.0.0@aar,org.jetbrains:annotations:13.0@jar">
+      roots="org.jetbrains.kotlin:kotlin-stdlib:2.2.10@jar,io.github.libxposed:api:102.0.0@aar,io.github.libxposed:service:102.0.0@aar,org.jetbrains:annotations:13.0@jar">
     <dependency
         name="org.jetbrains.kotlin:kotlin-stdlib:2.2.10@jar"
         simpleName="org.jetbrains.kotlin:kotlin-stdlib"/>
@@ -8,16 +8,25 @@
         name="io.github.libxposed:api:102.0.0@aar"
         simpleName="io.github.libxposed:api"/>
     <dependency
+        name="io.github.libxposed:service:102.0.0@aar"
+        simpleName="io.github.libxposed:service"/>
+    <dependency
         name="org.jetbrains:annotations:13.0@jar"
         simpleName="org.jetbrains:annotations"/>
   </compile>
   <package
-      roots="org.jetbrains.kotlin:kotlin-stdlib:2.2.10@jar,org.jetbrains:annotations:13.0@jar">
+      roots="org.jetbrains.kotlin:kotlin-stdlib:2.2.10@jar,io.github.libxposed:service:102.0.0@aar,org.jetbrains:annotations:13.0@jar,io.github.libxposed:interface:102.0.0@aar">
     <dependency
         name="org.jetbrains.kotlin:kotlin-stdlib:2.2.10@jar"
         simpleName="org.jetbrains.kotlin:kotlin-stdlib"/>
     <dependency
+        name="io.github.libxposed:service:102.0.0@aar"
+        simpleName="io.github.libxposed:service"/>
+    <dependency
         name="org.jetbrains:annotations:13.0@jar"
         simpleName="org.jetbrains:annotations"/>
+    <dependency
+        name="io.github.libxposed:interface:102.0.0@aar"
+        simpleName="io.github.libxposed:interface"/>
   </package>
 </dependencies>

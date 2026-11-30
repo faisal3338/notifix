@@ -12,7 +12,7 @@
 9-->INJECTED
 10
 11    <application
-11-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:4:5-7:47
+11-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:4:5-23:19
 12        android:allowBackup="false"
 12-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:5:9-36
 13        android:debuggable="true"
@@ -20,7 +20,46 @@
 14-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:6:9-57
 15        android:extractNativeLibs="false"
 15-->INJECTED
-16        android:label="@string/module_name" />
+16        android:label="@string/module_name" >
 16-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:7:9-44
-17
-18</manifest>
+17        <activity
+17-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:9:9-21:20
+18            android:name="com.faisal.notifix.SettingsActivity"
+18-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:10:13-45
+19            android:exported="true"
+19-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:11:13-36
+20            android:label="@string/module_name" >
+20-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:12:13-48
+21            <intent-filter>
+21-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:13:13-16:29
+22                <action android:name="android.intent.action.MAIN" />
+22-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:14:17-69
+22-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:14:25-66
+23
+24                <category android:name="android.intent.category.LAUNCHER" />
+24-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:15:17-77
+24-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:15:27-74
+25            </intent-filter>
+26            <intent-filter>
+26-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:17:13-20:29
+27                <action android:name="android.intent.action.APPLICATION_PREFERENCES" />
+27-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:18:17-88
+27-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:18:25-85
+28
+29                <category android:name="android.intent.category.DEFAULT" />
+29-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:19:17-76
+29-->/home/faisal/Documents/LSPosed/notifix/app/src/main/AndroidManifest.xml:19:27-73
+30            </intent-filter>
+31        </activity>
+32
+33        <provider
+33-->[io.github.libxposed:service:102.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/6b0a8586a24cfbbe54197cb2ee970b0b/transformed/service-102.0.0/AndroidManifest.xml:9:9-13:54
+34            android:name="io.github.libxposed.service.XposedProvider"
+34-->[io.github.libxposed:service:102.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/6b0a8586a24cfbbe54197cb2ee970b0b/transformed/service-102.0.0/AndroidManifest.xml:10:13-70
+35            android:authorities="com.faisal.notifix.XposedService"
+35-->[io.github.libxposed:service:102.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/6b0a8586a24cfbbe54197cb2ee970b0b/transformed/service-102.0.0/AndroidManifest.xml:11:13-65
+36            android:exported="true" />
+36-->[io.github.libxposed:service:102.0.0] /home/faisal/.gradle/caches/9.8.2/transforms/6b0a8586a24cfbbe54197cb2ee970b0b/transformed/service-102.0.0/AndroidManifest.xml:12:13-36
+37    </application>
+38
+39</manifest>

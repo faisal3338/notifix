@@ -4,7 +4,7 @@ plugins {
 
 android {
     namespace = "com.faisal.notifix"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.faisal.notifix"
@@ -34,4 +34,5 @@ android {
 
 dependencies {
     compileOnly("io.github.libxposed:api:102.0.0")
+    implementation("io.github.libxposed:service:102.0.0")
 }

@@ -18,7 +18,33 @@
       externalAnnotations="annotations.zip"
       proguardRules="proguard.txt"/>
   <library
+      name="io.github.libxposed:service:102.0.0@aar"
+      jars="/home/faisal/.gradle/caches/9.8.2/transforms/6b0a8586a24cfbbe54197cb2ee970b0b/transformed/service-102.0.0/jars/classes.jar"
+      resolved="io.github.libxposed:service:102.0.0"
+      folder="/home/faisal/.gradle/caches/9.8.2/transforms/6b0a8586a24cfbbe54197cb2ee970b0b/transformed/service-102.0.0"
+      manifest="AndroidManifest.xml"
+      resFolder="res"
+      assetsFolder="assets"
+      lintJar="lint.jar"
+      publicResources="public.txt"
+      symbolFile="R.txt"
+      externalAnnotations="annotations.zip"
+      proguardRules="proguard.txt"/>
+  <library
       name="org.jetbrains:annotations:13.0@jar"
       jars="/home/faisal/.gradle/caches/modules-2/files-2.1/org.jetbrains/annotations/13.0/919f0dfe192fb4e063e7dacadee7f8bb9a2672a9/annotations-13.0.jar"
       resolved="org.jetbrains:annotations:13.0"/>
+  <library
+      name="io.github.libxposed:interface:102.0.0@aar"
+      jars="/home/faisal/.gradle/caches/9.8.2/transforms/b7cbfae7dffb3b30db8709b85b2cf603/transformed/interface-102.0.0/jars/classes.jar"
+      resolved="io.github.libxposed:interface:102.0.0"
+      folder="/home/faisal/.gradle/caches/9.8.2/transforms/b7cbfae7dffb3b30db8709b85b2cf603/transformed/interface-102.0.0"
+      manifest="AndroidManifest.xml"
+      resFolder="res"
+      assetsFolder="assets"
+      lintJar="lint.jar"
+      publicResources="public.txt"
+      symbolFile="R.txt"
+      externalAnnotations="annotations.zip"
+      proguardRules="proguard.txt"/>
 </libraries>
