@@ -19,22 +19,42 @@ object NotifixPrefs {
     const val KEY_DUAL_SB_ENABLED = "dual_sb_enabled"
     const val KEY_DUAL_SB_HEIGHT_DP = "dual_sb_height_dp"
     const val KEY_DUAL_SB_MAX_ICONS = "dual_sb_max_icons"
+    const val KEY_DUAL_SB_ICON_SCALE_PCT = "dual_sb_icon_scale_pct"
+    const val KEY_DUAL_SB_ICON_SPACING_DP = "dual_sb_icon_spacing_dp"
+    const val KEY_ROW1_TOP_GAP_REDUCE_DP = "dual_sb_row1_top_reduce_dp"
+    const val KEY_ROW1_ROW2_GAP_DP = "dual_sb_row1_row2_gap_dp"
     const val KEY_SORT_ENABLED = "sort_enabled"
     const val KEY_HEADS_UP_NEWEST_ENABLED = "heads_up_newest_enabled"
 
     const val GLOBAL_DUAL_SB_ENABLED = "notifix_dual_sb_enabled"
     const val GLOBAL_DUAL_SB_HEIGHT_DP = "notifix_dual_sb_height_dp"
     const val GLOBAL_DUAL_SB_MAX_ICONS = "notifix_dual_sb_max_icons"
+    const val GLOBAL_DUAL_SB_ICON_SCALE_PCT = "notifix_dual_sb_icon_scale_pct"
+    const val GLOBAL_DUAL_SB_ICON_SPACING_DP = "notifix_dual_sb_icon_spacing_dp"
+    const val GLOBAL_ROW1_TOP_GAP_REDUCE_DP = "notifix_dual_sb_row1_top_reduce_dp"
+    const val GLOBAL_ROW1_ROW2_GAP_DP = "notifix_dual_sb_row1_row2_gap_dp"
     const val GLOBAL_SORT_ENABLED = "notifix_sort_enabled"
     const val GLOBAL_HEADS_UP_NEWEST_ENABLED = "notifix_heads_up_newest_enabled"
 
     const val DEFAULT_DUAL_SB_ENABLED = true
-    const val DEFAULT_DUAL_SB_HEIGHT_DP = 24
-    const val MIN_DUAL_SB_HEIGHT_DP = 16
+    const val DEFAULT_DUAL_SB_HEIGHT_DP = 22
+    const val MIN_DUAL_SB_HEIGHT_DP = 12
     const val MAX_DUAL_SB_HEIGHT_DP = 40
     const val DEFAULT_DUAL_SB_MAX_ICONS = 20
     const val MIN_DUAL_SB_MAX_ICONS = 4
     const val MAX_DUAL_SB_MAX_ICONS = 30
+    const val DEFAULT_DUAL_SB_ICON_SCALE_PCT = 115
+    const val MIN_DUAL_SB_ICON_SCALE_PCT = 60
+    const val MAX_DUAL_SB_ICON_SCALE_PCT = 160
+    const val DEFAULT_DUAL_SB_ICON_SPACING_DP = 3
+    const val MIN_DUAL_SB_ICON_SPACING_DP = 0
+    const val MAX_DUAL_SB_ICON_SPACING_DP = 12
+    const val DEFAULT_ROW1_TOP_GAP_REDUCE_DP = 4
+    const val MIN_ROW1_TOP_GAP_REDUCE_DP = 0
+    const val MAX_ROW1_TOP_GAP_REDUCE_DP = 24
+    const val DEFAULT_ROW1_ROW2_GAP_DP = 2
+    const val MIN_ROW1_ROW2_GAP_DP = 0
+    const val MAX_ROW1_ROW2_GAP_DP = 16
 
     private const val KILL_SWITCH_PATH = "/data/local/tmp/dual_status_bar_disabled"
 
@@ -48,68 +68,102 @@ object NotifixPrefs {
 
     fun isDualStatusBarEnabled(prefs: SharedPreferences?, context: Context? = null): Boolean {
         if (isKillSwitchActive()) return false
-        if (prefs != null && prefs.contains(KEY_DUAL_SB_ENABLED)) {
-            return try {
-                prefs.getBoolean(KEY_DUAL_SB_ENABLED, DEFAULT_DUAL_SB_ENABLED)
-            } catch (_: Throwable) {
-                DEFAULT_DUAL_SB_ENABLED
-            }
-        }
-        return readGlobalBool(context?.contentResolver, GLOBAL_DUAL_SB_ENABLED, DEFAULT_DUAL_SB_ENABLED)
+        return readBool(prefs, context, KEY_DUAL_SB_ENABLED, GLOBAL_DUAL_SB_ENABLED, DEFAULT_DUAL_SB_ENABLED)
     }
 
     fun getDualStatusBarHeightDp(prefs: SharedPreferences?, context: Context? = null): Int {
-        if (prefs != null && prefs.contains(KEY_DUAL_SB_HEIGHT_DP)) {
-            return try {
-                prefs.getInt(KEY_DUAL_SB_HEIGHT_DP, DEFAULT_DUAL_SB_HEIGHT_DP)
-                    .coerceIn(MIN_DUAL_SB_HEIGHT_DP, MAX_DUAL_SB_HEIGHT_DP)
-            } catch (_: Throwable) {
-                DEFAULT_DUAL_SB_HEIGHT_DP
-            }
-        }
-        return readGlobalInt(
-            context?.contentResolver,
-            GLOBAL_DUAL_SB_HEIGHT_DP,
-            DEFAULT_DUAL_SB_HEIGHT_DP
-        ).coerceIn(MIN_DUAL_SB_HEIGHT_DP, MAX_DUAL_SB_HEIGHT_DP)
+        return readInt(
+            prefs, context, KEY_DUAL_SB_HEIGHT_DP, GLOBAL_DUAL_SB_HEIGHT_DP,
+            DEFAULT_DUAL_SB_HEIGHT_DP, MIN_DUAL_SB_HEIGHT_DP, MAX_DUAL_SB_HEIGHT_DP
+        )
     }
 
     fun getDualStatusBarMaxIcons(prefs: SharedPreferences?, context: Context? = null): Int {
-        if (prefs != null && prefs.contains(KEY_DUAL_SB_MAX_ICONS)) {
-            return try {
-                prefs.getInt(KEY_DUAL_SB_MAX_ICONS, DEFAULT_DUAL_SB_MAX_ICONS)
-                    .coerceIn(MIN_DUAL_SB_MAX_ICONS, MAX_DUAL_SB_MAX_ICONS)
-            } catch (_: Throwable) {
-                DEFAULT_DUAL_SB_MAX_ICONS
-            }
-        }
-        return readGlobalInt(
-            context?.contentResolver,
-            GLOBAL_DUAL_SB_MAX_ICONS,
-            DEFAULT_DUAL_SB_MAX_ICONS
-        ).coerceIn(MIN_DUAL_SB_MAX_ICONS, MAX_DUAL_SB_MAX_ICONS)
+        return readInt(
+            prefs, context, KEY_DUAL_SB_MAX_ICONS, GLOBAL_DUAL_SB_MAX_ICONS,
+            DEFAULT_DUAL_SB_MAX_ICONS, MIN_DUAL_SB_MAX_ICONS, MAX_DUAL_SB_MAX_ICONS
+        )
+    }
+
+    fun getDualStatusBarIconScalePct(prefs: SharedPreferences?, context: Context? = null): Int {
+        return readInt(
+            prefs, context, KEY_DUAL_SB_ICON_SCALE_PCT, GLOBAL_DUAL_SB_ICON_SCALE_PCT,
+            DEFAULT_DUAL_SB_ICON_SCALE_PCT, MIN_DUAL_SB_ICON_SCALE_PCT, MAX_DUAL_SB_ICON_SCALE_PCT
+        )
+    }
+
+    fun getDualStatusBarIconSpacingDp(prefs: SharedPreferences?, context: Context? = null): Int {
+        return readInt(
+            prefs, context, KEY_DUAL_SB_ICON_SPACING_DP, GLOBAL_DUAL_SB_ICON_SPACING_DP,
+            DEFAULT_DUAL_SB_ICON_SPACING_DP, MIN_DUAL_SB_ICON_SPACING_DP, MAX_DUAL_SB_ICON_SPACING_DP
+        )
+    }
+
+    fun getRow1TopGapReduceDp(prefs: SharedPreferences?, context: Context? = null): Int {
+        return readInt(
+            prefs, context, KEY_ROW1_TOP_GAP_REDUCE_DP, GLOBAL_ROW1_TOP_GAP_REDUCE_DP,
+            DEFAULT_ROW1_TOP_GAP_REDUCE_DP, MIN_ROW1_TOP_GAP_REDUCE_DP, MAX_ROW1_TOP_GAP_REDUCE_DP
+        )
+    }
+
+    fun getRow1Row2GapDp(prefs: SharedPreferences?, context: Context? = null): Int {
+        return readInt(
+            prefs, context, KEY_ROW1_ROW2_GAP_DP, GLOBAL_ROW1_ROW2_GAP_DP,
+            DEFAULT_ROW1_ROW2_GAP_DP, MIN_ROW1_ROW2_GAP_DP, MAX_ROW1_ROW2_GAP_DP
+        )
     }
 
     fun isSortEnabled(prefs: SharedPreferences?, context: Context? = null): Boolean {
-        if (prefs != null && prefs.contains(KEY_SORT_ENABLED)) {
-            return try {
-                prefs.getBoolean(KEY_SORT_ENABLED, true)
-            } catch (_: Throwable) {
-                true
-            }
-        }
-        return readGlobalBool(context?.contentResolver, GLOBAL_SORT_ENABLED, true)
+        return readBool(prefs, context, KEY_SORT_ENABLED, GLOBAL_SORT_ENABLED, true)
     }
 
     fun isHeadsUpNewestEnabled(prefs: SharedPreferences?, context: Context? = null): Boolean {
-        if (prefs != null && prefs.contains(KEY_HEADS_UP_NEWEST_ENABLED)) {
+        return readBool(prefs, context, KEY_HEADS_UP_NEWEST_ENABLED, GLOBAL_HEADS_UP_NEWEST_ENABLED, true)
+    }
+
+    internal fun currentAppContext(): Context? {
+        return try {
+            val atClass = Class.forName("android.app.ActivityThread")
+            atClass.getDeclaredMethod("currentApplication").invoke(null) as? Context
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
+    private fun readBool(
+        prefs: SharedPreferences?,
+        context: Context?,
+        prefKey: String,
+        globalKey: String,
+        default: Boolean
+    ): Boolean {
+        if (prefs != null && prefs.contains(prefKey)) {
             return try {
-                prefs.getBoolean(KEY_HEADS_UP_NEWEST_ENABLED, true)
+                prefs.getBoolean(prefKey, default)
             } catch (_: Throwable) {
-                true
+                default
             }
         }
-        return readGlobalBool(context?.contentResolver, GLOBAL_HEADS_UP_NEWEST_ENABLED, true)
+        return readGlobalBool(context?.contentResolver, globalKey, default)
+    }
+
+    private fun readInt(
+        prefs: SharedPreferences?,
+        context: Context?,
+        prefKey: String,
+        globalKey: String,
+        default: Int,
+        min: Int,
+        max: Int
+    ): Int {
+        if (prefs != null && prefs.contains(prefKey)) {
+            return try {
+                prefs.getInt(prefKey, default).coerceIn(min, max)
+            } catch (_: Throwable) {
+                default
+            }
+        }
+        return readGlobalInt(context?.contentResolver, globalKey, default).coerceIn(min, max)
     }
 
     private fun readGlobalBool(cr: ContentResolver?, key: String, default: Boolean): Boolean {

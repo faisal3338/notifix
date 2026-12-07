@@ -1,10 +1,15 @@
 package com.faisal.notifix.hooks
 
+import android.content.Context
+import android.content.SharedPreferences
 import android.os.Build
 import android.service.notification.StatusBarNotification
 import com.faisal.notifix.NotifixModule
+import com.faisal.notifix.NotifixPrefs
+import java.lang.reflect.Field
 import java.lang.reflect.Method
 import java.util.Collections
+import java.util.WeakHashMap
 
 /**
  * Hooks system_server (android scope) notification ranking.
@@ -15,12 +20,21 @@ internal object SystemServerSortHook {
     private const val RANKING_HELPER = "com.android.server.notification.RankingHelper"
     private const val NOTIFICATION_RECORD = "com.android.server.notification.NotificationRecord"
 
+    private val hookedClassLoaders: MutableSet<ClassLoader> =
+        Collections.synchronizedSet(Collections.newSetFromMap(WeakHashMap()))
+
     @Volatile
     private var loggedFirstSort = false
 
-    fun init(module: NotifixModule, classLoader: ClassLoader) {
+    fun init(module: NotifixModule, classLoader: ClassLoader, prefs: SharedPreferences?) {
         if (Build.VERSION.SDK_INT < 36) {
             module.logInfo(TAG, "Skipping: unsupported SDK ${Build.VERSION.SDK_INT}")
+            return
+        }
+        if (runCatching { classLoader.loadClass(RANKING_HELPER) }.isFailure) {
+            return
+        }
+        if (!hookedClassLoaders.add(classLoader)) {
             return
         }
         if (Build.VERSION.SDK_INT > 36) {
@@ -30,6 +44,9 @@ internal object SystemServerSortHook {
         try {
             val rankingHelperClass = classLoader.loadClass(RANKING_HELPER)
             val notificationRecordClass = classLoader.loadClass(NOTIFICATION_RECORD)
+            val contextField: Field? = runCatching {
+                rankingHelperClass.getDeclaredField("mContext").apply { isAccessible = true }
+            }.getOrNull()
             val getSbnMethod: Method = notificationRecordClass.getDeclaredMethod("getSbn").apply {
                 isAccessible = true
             }
@@ -41,6 +58,12 @@ internal object SystemServerSortHook {
             module.hook(sortMethod).intercept { chain ->
                 val result = chain.proceed()
                 try {
+                    val ctx = chain.thisObject?.let { obj ->
+                        runCatching { contextField?.get(obj) as? Context }.getOrNull()
+                    }
+                    if (!NotifixPrefs.isSortEnabled(prefs, ctx)) {
+                        return@intercept result
+                    }
                     @Suppress("UNCHECKED_CAST")
                     val list = chain.getArg(0) as? ArrayList<Any?>
                     if (list != null && list.size > 1) {

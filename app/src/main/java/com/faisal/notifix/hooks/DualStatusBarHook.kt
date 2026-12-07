@@ -7,6 +7,7 @@ import android.graphics.Insets
 import android.os.Build
 import android.os.Bundle
 import android.util.TypedValue
+import android.view.DisplayCutout
 import android.view.Gravity
 import android.view.Surface
 import android.view.View
@@ -17,15 +18,17 @@ import com.faisal.notifix.NotifixModule
 import com.faisal.notifix.NotifixPrefs
 import java.lang.reflect.Field
 import java.lang.reflect.Method
+import java.util.Collections
+import java.util.WeakHashMap
+import kotlin.math.roundToInt
 
 /**
- * Dual Status Bar hook (Step B: expanded window height/insets + notification icons in Row 2).
- *
- * Targets EvolutionX Android 16 SystemUI classes directly (no bootclasspath hooks):
- * - StatusBarWindowControllerImpl.getBarLayoutParamsForRotation(int)
- * - StatusBarWindowControllerImpl.apply(State)
- * - PhoneStatusBarView.updateStatusBarHeight()
- * - CollapsedStatusBarFragment.onViewCreated(View, Bundle)
+ * Dual Status Bar hook for Android 16 AOSP / EvolutionX SystemUI:
+ * - Compacts Row 1 height so Row 2 sits tightly below Row 1 with configurable gap
+ * - Scales notification icons cleanly without double-shrinking
+ * - Compacts horizontal icon spacing in NotificationIconContainer.calculateIconXTranslations()
+ *   while preserving overflow dot calculation and RTL support
+ * - Keeps WindowManager LayoutParams and WindowInsets.statusBars() synchronized with total height
  */
 internal object DualStatusBarHook {
 
@@ -43,10 +46,18 @@ internal object DualStatusBarHook {
         "android.view.InsetsFrameProvider"
     private const val CLS_NOTIFICATION_ICON_CONTAINER =
         "com.android.systemui.statusbar.phone.NotificationIconContainer"
+    private const val CLS_ICON_STATE =
+        "com.android.systemui.statusbar.phone.NotificationIconContainer\$IconState"
+    private const val CLS_VIEW_STATE =
+        "com.android.systemui.statusbar.notification.stack.ViewState"
+    private const val CLS_STATUS_BAR_ICON_VIEW =
+        "com.android.systemui.statusbar.StatusBarIconView"
     private const val CLS_HOME_SB_VIEW_BINDER_IMPL =
         "com.android.systemui.statusbar.pipeline.shared.ui.binder.HomeStatusBarViewBinderImpl"
     private const val CLS_HOME_SB_HIDE_RUNNABLE =
         "com.android.systemui.statusbar.pipeline.shared.ui.binder.HomeStatusBarViewBinderImpl\$hide\$1"
+    private const val CLS_HOME_SB_EMIT_12_1 =
+        "com.android.systemui.statusbar.pipeline.shared.ui.binder.HomeStatusBarViewBinderImpl\$bind\$1\$1\$12\$1"
     private const val CLS_HOME_SB_EMIT_14_1 =
         "com.android.systemui.statusbar.pipeline.shared.ui.binder.HomeStatusBarViewBinderImpl\$bind\$1\$1\$14\$1"
     private const val CLS_VISIBILITY_MODEL =
@@ -60,19 +71,58 @@ internal object DualStatusBarHook {
     private const val NIC_TAG = "notifix_nic"
     private const val PREDRAW_TAG = "notifix_predraw_attached"
 
+    private const val VISIBLE_ICON = 0
+    private const val VISIBLE_DOT = 1
+    private const val VISIBLE_HIDDEN = 2
+
     @Volatile
     private var stockMaxIcons: Int = 4
+
+    @Volatile
+    private var stockIconSize: Int = 0
+
+    @Volatile
+    private var cachedCutoutHeightPx: Int = -1
+
+    @Volatile
+    private var cachedPaddingTopPx: Int = 0
+
+    @Volatile
+    private var cachedStockHeightPx: Int = 0
+
+    @Volatile
+    private var lastAppliedTotalHeightPx: Int = 0
+
+    private val hookedClassLoaders: MutableSet<ClassLoader> =
+        Collections.synchronizedSet(Collections.newSetFromMap(WeakHashMap()))
+
+    private data class DualLayoutMetrics(
+        val row1TopMarginPx: Int,
+        val row1TranslationYPx: Int,
+        val row1ContentHeightPx: Int,
+        val row2TopPx: Int,
+        val row2HeightPx: Int,
+        val totalHeightPx: Int
+    )
 
     private class ReflectionHandles(cl: ClassLoader) {
         val sbWindowControllerClass: Class<*> = cl.loadClass(CLS_SB_WINDOW_CONTROLLER_IMPL)
         val sbWindowStateClass: Class<*> = cl.loadClass(CLS_SB_WINDOW_STATE)
         val phoneSbViewClass: Class<*> = cl.loadClass(CLS_PHONE_SB_VIEW)
-        val collapsedSbFragmentClass: Class<*> = cl.loadClass(CLS_COLLAPSED_SB_FRAGMENT)
+        val collapsedSbFragmentClass: Class<*>? = runCatching { cl.loadClass(CLS_COLLAPSED_SB_FRAGMENT) }.getOrNull()
         val insetsFrameProviderClass: Class<*> = cl.loadClass(CLS_INSETS_FRAME_PROVIDER)
         val nicClass: Class<*> = cl.loadClass(CLS_NOTIFICATION_ICON_CONTAINER)
+        val iconStateClass: Class<*> = cl.loadClass(CLS_ICON_STATE)
+        val viewStateClass: Class<*> = cl.loadClass(CLS_VIEW_STATE)
+        val sbIconViewClass: Class<*> = cl.loadClass(CLS_STATUS_BAR_ICON_VIEW)
         val homeBinderClass: Class<*> = cl.loadClass(CLS_HOME_SB_VIEW_BINDER_IMPL)
         val homeHideRunnableClass: Class<*> = cl.loadClass(CLS_HOME_SB_HIDE_RUNNABLE)
-        val homeEmit14Class: Class<*> = cl.loadClass(CLS_HOME_SB_EMIT_14_1)
+        val homeEmitClass: Class<*>? = listOf(CLS_HOME_SB_EMIT_12_1, CLS_HOME_SB_EMIT_14_1)
+            .firstNotNullOfOrNull { name ->
+                runCatching { cl.loadClass(name) }.getOrNull()?.takeIf { cls ->
+                    optField(cls, "\$notificationIconsArea") != null
+                }
+            }
         val visibilityModelClass: Class<*> = cl.loadClass(CLS_VISIBILITY_MODEL)
         val nicBinderClass: Class<*> = cl.loadClass(CLS_NIC_SB_VIEW_BINDER)
         val nicViewModelClass: Class<*> = cl.loadClass(CLS_NIC_SB_VIEW_MODEL)
@@ -92,15 +142,23 @@ internal object DualStatusBarHook {
             "updateStatusBarHeight"
         ).apply { isAccessible = true }
 
-        val updateWindowHeightMethod: Method = phoneSbViewClass.getDeclaredMethod(
-            "updateWindowHeight"
-        ).apply { isAccessible = true }
+        val updateWindowHeightMethod: Method? = runCatching {
+            phoneSbViewClass.getDeclaredMethod("updateWindowHeight").apply { isAccessible = true }
+        }.getOrNull()
 
-        val onViewCreatedMethod: Method = collapsedSbFragmentClass.getDeclaredMethod(
-            "onViewCreated",
-            View::class.java,
-            Bundle::class.java
-        ).apply { isAccessible = true }
+        val onViewCreatedMethod: Method? = collapsedSbFragmentClass?.let { cls ->
+            runCatching {
+                cls.getDeclaredMethod(
+                    "onViewCreated",
+                    View::class.java,
+                    Bundle::class.java
+                ).apply { isAccessible = true }
+            }.getOrNull()
+        }
+
+        val homeBindMethod: Method? = runCatching {
+            homeBinderClass.declaredMethods.firstOrNull { it.name == "bind" }?.apply { isAccessible = true }
+        }.getOrNull()
 
         val getInsetsSizeMethod: Method = insetsFrameProviderClass.getDeclaredMethod(
             "getInsetsSize"
@@ -121,11 +179,39 @@ internal object DualStatusBarHook {
             "calculateIconXTranslations"
         ).apply { isAccessible = true }
 
-        val adjustVisibilityMethod: Method = homeBinderClass.getDeclaredMethod(
-            "adjustVisibility",
-            View::class.java,
-            visibilityModelClass
-        ).apply { isAccessible = true }
+        val nicShouldForceOverflowMethod: Method? = runCatching {
+            nicClass.getDeclaredMethod(
+                "shouldForceOverflow",
+                Int::class.javaPrimitiveType,
+                Float::class.javaPrimitiveType,
+                Int::class.javaPrimitiveType
+            ).apply { isAccessible = true }
+        }.getOrNull()
+
+        val adjustVisibilityMethod: Method
+        val adjustVisibilityViewArgIndex: Int
+
+        init {
+            val direct = runCatching {
+                homeBinderClass.getDeclaredMethod(
+                    "adjustVisibility",
+                    View::class.java,
+                    visibilityModelClass
+                ).apply { isAccessible = true }
+            }.getOrNull()
+            if (direct != null) {
+                adjustVisibilityMethod = direct
+                adjustVisibilityViewArgIndex = 0
+            } else {
+                adjustVisibilityMethod = homeBinderClass.getDeclaredMethod(
+                    "access\$adjustVisibility",
+                    homeBinderClass,
+                    View::class.java,
+                    visibilityModelClass
+                ).apply { isAccessible = true }
+                adjustVisibilityViewArgIndex = 1
+            }
+        }
 
         val hideInitiallyMethod: Method = homeBinderClass.getDeclaredMethod(
             "hideInitially",
@@ -137,11 +223,13 @@ internal object DualStatusBarHook {
             "run"
         ).apply { isAccessible = true }
 
-        val emit14Method: Method = homeEmit14Class.getDeclaredMethod(
-            "emit",
-            Any::class.java,
-            continuationClass
-        ).apply { isAccessible = true }
+        val emitMethod: Method? = homeEmitClass?.let { cls ->
+            runCatching {
+                cls.getDeclaredMethod("emit", Any::class.java, continuationClass).apply {
+                    isAccessible = true
+                }
+            }.getOrNull()
+        }
 
         val bindWhileAttachedMethod: Method = nicBinderClass.getDeclaredMethod(
             "bindWhileAttached",
@@ -154,19 +242,39 @@ internal object DualStatusBarHook {
         val fIsAttached: Field = field(sbWindowControllerClass, "mIsAttached")
         val fWindowManager: Field = field(sbWindowControllerClass, "mWindowManager")
         val fStatusBarWindowView: Field = field(sbWindowControllerClass, "mStatusBarWindowView")
-        val fStatusBarContents: Field = field(phoneSbViewClass, "mStatusBarContents")
-        val fNotificationIconAreaInner: Field = field(collapsedSbFragmentClass, "mNotificationIconAreaInner")
-        val fNicViewBinder: Field = field(collapsedSbFragmentClass, "mNicViewBinder")
+        val fStatusBarContents: Field? = optField(phoneSbViewClass, "mStatusBarContents")
+        val fDisplayCutout: Field? = optField(phoneSbViewClass, "mDisplayCutout")
+        val fNotificationIconAreaInner: Field? = collapsedSbFragmentClass?.let { optField(it, "mNotificationIconAreaInner") }
+        val fNicViewBinder: Field? = collapsedSbFragmentClass?.let { optField(it, "mNicViewBinder") }
         val fNicBinderViewModel: Field = field(nicBinderClass, "viewModel")
         val fNicVmMaxIcons: Field = field(nicViewModelClass, "maxIcons")
         val fNicMaxIcons: Field = field(nicClass, "mMaxIcons")
+        val fNicIconSize: Field? = optField(nicClass, "mIconSize")
+        val fNicIconStates: Field = field(nicClass, "mIconStates")
+        val fNicFirstOverflowIndex: Field = field(nicClass, "mFirstOverflowIndex")
+        val fNicIsShowingOverflowDot: Field = field(nicClass, "mIsShowingOverflowDot")
+        val fNicWasOverflowForced: Field = field(nicClass, "mWasOverflowForced")
+        val fNicVisualOverflowStart: Field = field(nicClass, "mVisualOverflowStart")
+        val fNicFirstVisibleIconState: Field = field(nicClass, "mFirstVisibleIconState")
+        val fIconAppearAmount: Field = field(iconStateClass, "iconAppearAmount")
+        val fIconVisibleState: Field = field(iconStateClass, "visibleState")
+        val fViewStateHidden: Field = field(viewStateClass, "hidden")
+        val fViewStateXTranslation: Field = field(viewStateClass, "mXTranslation")
+        val fViewStateYTranslation: Field = field(viewStateClass, "mYTranslation")
+        val fViewStateScaleX: Field = field(viewStateClass, "mScaleX")
+        val fViewStateScaleY: Field = field(viewStateClass, "mScaleY")
+        val fIconDrawingSize: Field? = optField(sbIconViewClass, "mStatusBarIconDrawingSize")
+        val fIconScaleToFitNew: Field? = optField(sbIconViewClass, "mScaleToFitNewIconSize")
         val fHideThisHide: Field = field(homeHideRunnableClass, "\$this_hide")
-        val fEmit14NotifArea: Field = field(homeEmit14Class, "\$notificationIconsArea")
+        val fEmitNotifArea: Field? = homeEmitClass?.let { optField(it, "\$notificationIconsArea") }
         val fProvidedInsets: Field = field(WindowManager.LayoutParams::class.java, "providedInsets")
         val fParamsForRotation: Field = field(WindowManager.LayoutParams::class.java, "paramsForRotation")
 
         private fun field(clazz: Class<*>, name: String): Field =
             clazz.getDeclaredField(name).apply { isAccessible = true }
+
+        private fun optField(clazz: Class<*>, name: String): Field? =
+            runCatching { field(clazz, name) }.getOrNull()
     }
 
     fun init(module: NotifixModule, classLoader: ClassLoader, prefs: SharedPreferences?) {
@@ -179,12 +287,19 @@ internal object DualStatusBarHook {
             return
         }
 
-        module.logInfo(TAG, "Initializing DualStatusBar Step B")
+        if (runCatching { classLoader.loadClass(CLS_SB_WINDOW_CONTROLLER_IMPL) }.isFailure) {
+            return
+        }
+        if (!hookedClassLoaders.add(classLoader)) {
+            return
+        }
+
+        module.logInfo(TAG, "Initializing DualStatusBar")
 
         try {
             val h = ReflectionHandles(classLoader)
 
-            // 1. Expand initial LayoutParams & providedInsets for portrait rotations.
+            // 1. Size initial LayoutParams & providedInsets for portrait rotations.
             module.hook(h.getBarLayoutParamsForRotationMethod).intercept { chain ->
                 val lp = chain.proceed() as? WindowManager.LayoutParams ?: return@intercept null
                 try {
@@ -194,8 +309,14 @@ internal object DualStatusBarHook {
                         NotifixPrefs.isDualStatusBarEnabled(prefs, ctx) &&
                         isPortraitRotation(rotation)
                     ) {
-                        val extraPx = dpToPx(ctx, NotifixPrefs.getDualStatusBarHeightDp(prefs, ctx))
-                        expandLayoutParams(lp, extraPx, h)
+                        val observedHeight = lp.height
+                        if (observedHeight > 0) {
+                            val stockHeight = resolveStockHeightPx(ctx, observedHeight)
+                            val cutoutH = getCutoutHeightPx(ctx, null)
+                            val metrics = computeDualLayoutMetrics(ctx, stockHeight, cutoutH, cachedPaddingTopPx, prefs)
+                            lastAppliedTotalHeightPx = metrics.totalHeightPx
+                            setLayoutParamsHeight(lp, metrics.totalHeightPx, h)
+                        }
                     }
                 } catch (t: Throwable) {
                     module.logError(TAG, "getBarLayoutParamsForRotation error", t)
@@ -203,7 +324,7 @@ internal object DualStatusBarHook {
                 lp
             }
 
-            // 2. Re-apply expanded height & providedInsets after StatusBarWindowControllerImpl.apply(State).
+            // 2. Re-apply Dual Status Bar height & providedInsets after StatusBarWindowControllerImpl.apply(State).
             module.hook(h.applyStateMethod).intercept { chain ->
                 val result = chain.proceed()
                 try {
@@ -213,22 +334,37 @@ internal object DualStatusBarHook {
                     if (!NotifixPrefs.isDualStatusBarEnabled(prefs, ctx)) return@intercept result
 
                     val lp = h.fLp.get(controller) as? WindowManager.LayoutParams ?: return@intercept result
-                    val extraPx = dpToPx(ctx, NotifixPrefs.getDualStatusBarHeightDp(prefs, ctx))
+                    val cutoutH = getCutoutHeightPx(ctx, null)
                     var changed = false
-
-                    if (isPortraitConfig(ctx) && lp.height > 0) {
-                        lp.height += extraPx
-                        changed = true
-                    }
 
                     val perRot = h.fParamsForRotation.get(lp) as? Array<*>
                     if (perRot != null) {
                         for (rot in 0 until perRot.size) {
                             if (!isPortraitRotation(rot)) continue
                             val rotLp = perRot[rot] as? WindowManager.LayoutParams ?: continue
-                            expandLayoutParams(rotLp, extraPx, h)
-                            changed = true
+                            if (rotLp.height > 0) {
+                                val stockH = resolveStockHeightPx(ctx, rotLp.height)
+                                val metrics = computeDualLayoutMetrics(ctx, stockH, cutoutH, cachedPaddingTopPx, prefs)
+                                lastAppliedTotalHeightPx = metrics.totalHeightPx
+                                setLayoutParamsHeight(rotLp, metrics.totalHeightPx, h)
+                                changed = true
+                            }
                         }
+                    }
+
+                    if (isPortraitConfig(ctx) && lp.height > 0) {
+                        val refRotHeight = perRot?.getOrNull(Surface.ROTATION_0)
+                            ?.let { it as? WindowManager.LayoutParams }
+                            ?.height
+                            ?.takeIf { it > 0 }
+                            ?: run {
+                                val stockH = resolveStockHeightPx(ctx, lp.height)
+                                val totalH = computeDualLayoutMetrics(ctx, stockH, cutoutH, cachedPaddingTopPx, prefs).totalHeightPx
+                                lastAppliedTotalHeightPx = totalH
+                                totalH
+                            }
+                        setLayoutParamsHeight(lp, refRotHeight, h)
+                        changed = true
                     }
 
                     if (changed) {
@@ -244,7 +380,7 @@ internal object DualStatusBarHook {
                 result
             }
 
-            // 3. Expand PhoneStatusBarView height, keep Row 1 at stock row1Height, size Row 2.
+            // 3. Compact Row 1 and place Row 2 directly below Row 1 with configured gap.
             module.hook(h.updateStatusBarHeightMethod).intercept { chain ->
                 val result = chain.proceed()
                 try {
@@ -256,71 +392,112 @@ internal object DualStatusBarHook {
                 result
             }
 
-            // 4. Attach Row 2 and move NotificationIconContainer into it on view creation.
-            module.hook(h.onViewCreatedMethod).intercept { chain ->
-                val result = chain.proceed()
-                try {
-                    val fragment = chain.thisObject
-                    val sbView = chain.getArg(0) as? ViewGroup ?: return@intercept result
-                    if (h.phoneSbViewClass.isInstance(sbView)) {
-                        val nic = if (fragment != null) {
-                            h.fNotificationIconAreaInner.get(fragment) as? View
-                        } else {
-                            null
-                        }
-                        if (nic != null) {
-                            nic.tag = NIC_TAG
-                            val curMax = h.fNicMaxIcons.getInt(nic)
-                            if (curMax > 0) {
-                                stockMaxIcons = curMax
-                            }
-                        }
-                        if (fragment != null) {
-                            try {
-                                val binder = h.fNicViewBinder.get(fragment)
-                                val vm = if (binder != null) h.fNicBinderViewModel.get(binder) else null
-                                if (vm != null) {
-                                    val active = NotifixPrefs.isDualStatusBarEnabled(prefs, sbView.context) &&
-                                        isPortraitConfig(sbView.context)
-                                    val targetMax = if (active) {
-                                        NotifixPrefs.getDualStatusBarMaxIcons(prefs, sbView.context)
-                                    } else {
-                                        stockMaxIcons
-                                    }
-                                    h.fNicVmMaxIcons.setInt(vm, targetMax)
-                                }
-                            } catch (t: Throwable) {
-                                module.logError(TAG, "Failed to update ViewModel maxIcons", t)
-                            }
-                        }
-                        val row2 = ensureRow2View(sbView)
-                        attachRow2PreDrawGuard(row2, prefs)
-                        h.updateStatusBarHeightMethod.invoke(sbView)
-                        h.updateWindowHeightMethod.invoke(sbView)
-                        module.logInfo(TAG, "Attached Row 2 and bound NotificationIconContainer (nic=${nic != null})")
-                    }
-                } catch (t: Throwable) {
-                    module.logError(TAG, "onViewCreated error", t)
+            // 4. Attach Row 2 and bind NotificationIconContainer on view creation / binder attach.
+            val attachToPhoneStatusBar: (ViewGroup, View?, Any?) -> Unit = { sbView, providedNic, binder ->
+                val pkg = sbView.context.packageName
+                val nic = providedNic ?: sbView.resources.getIdentifier("notificationIcons", "id", pkg).let { id ->
+                    if (id != 0) sbView.findViewById<View>(id) else null
                 }
-                result
+                if (nic != null) {
+                    nic.tag = NIC_TAG
+                    val curMax = h.fNicMaxIcons.getInt(nic)
+                    if (curMax > 0) {
+                        stockMaxIcons = curMax
+                    }
+                    val curIconSize = h.fNicIconSize?.getInt(nic) ?: 0
+                    if (curIconSize > 0 && stockIconSize == 0) {
+                        stockIconSize = curIconSize
+                    }
+                }
+                if (binder != null) {
+                    try {
+                        val vm = h.fNicBinderViewModel.get(binder)
+                        if (vm != null) {
+                            val active = NotifixPrefs.isDualStatusBarEnabled(prefs, sbView.context) &&
+                                isPortraitConfig(sbView.context)
+                            val targetMax = if (active) {
+                                NotifixPrefs.getDualStatusBarMaxIcons(prefs, sbView.context)
+                            } else {
+                                stockMaxIcons
+                            }
+                            h.fNicVmMaxIcons.setInt(vm, targetMax)
+                        }
+                    } catch (t: Throwable) {
+                        module.logError(TAG, "Failed to update ViewModel maxIcons", t)
+                    }
+                }
+                val row2 = ensureRow2View(sbView)
+                attachRow2PreDrawGuard(row2, prefs)
+                h.updateStatusBarHeightMethod.invoke(sbView)
+                h.updateWindowHeightMethod?.invoke(sbView)
+                module.logInfo(TAG, "Attached Row 2 and bound NotificationIconContainer (nic=${nic != null})")
             }
 
-            // 5. Enforce maxIcons and keep Row 2 NotificationIconContainer visible during onMeasure & layout.
+            h.onViewCreatedMethod?.let { m ->
+                module.hook(m).intercept { chain ->
+                    val result = chain.proceed()
+                    try {
+                        val fragment = chain.thisObject
+                        val sbView = chain.getArg(0) as? ViewGroup ?: return@intercept result
+                        if (h.phoneSbViewClass.isInstance(sbView)) {
+                            val nic = if (fragment != null) {
+                                h.fNotificationIconAreaInner?.get(fragment) as? View
+                            } else {
+                                null
+                            }
+                            val binder = if (fragment != null) h.fNicViewBinder?.get(fragment) else null
+                            attachToPhoneStatusBar(sbView, nic, binder)
+                        }
+                    } catch (t: Throwable) {
+                        module.logError(TAG, "onViewCreated error", t)
+                    }
+                    result
+                }
+            }
+
+            h.homeBindMethod?.let { m ->
+                module.hook(m).intercept { chain ->
+                    val result = chain.proceed()
+                    try {
+                        val sbView = chain.getArg(0) as? ViewGroup ?: return@intercept result
+                        if (h.phoneSbViewClass.isInstance(sbView)) {
+                            attachToPhoneStatusBar(sbView, null, null)
+                        }
+                    } catch (t: Throwable) {
+                        module.logError(TAG, "HomeStatusBarViewBinderImpl.bind error", t)
+                    }
+                    result
+                }
+            }
+
+            // 5. Enforce maxIcons, icon scale, and compact horizontal spacing during measure & layout.
             val applyNicState: (View?) -> Unit = { nic ->
                 if (nic != null && isOurNic(nic)) {
-                    val active = NotifixPrefs.isDualStatusBarEnabled(prefs, nic.context) &&
-                        isPortraitConfig(nic.context)
+                    val ctx = nic.context
+                    val active = NotifixPrefs.isDualStatusBarEnabled(prefs, ctx) && isPortraitConfig(ctx)
                     if (active) {
-                        val maxIcons = NotifixPrefs.getDualStatusBarMaxIcons(prefs, nic.context)
-                        h.fNicMaxIcons.setInt(nic, maxIcons)
+                        h.fNicMaxIcons.setInt(nic, NotifixPrefs.getDualStatusBarMaxIcons(prefs, ctx))
                         if (nic.visibility != View.VISIBLE) {
                             nic.visibility = View.VISIBLE
                         }
                         if (nic.alpha != 1f) {
                             nic.alpha = 1f
                         }
+                        if (nic is ViewGroup) {
+                            nic.clipChildren = false
+                            nic.clipToPadding = false
+                            val row2HeightPx = dpToPx(ctx, NotifixPrefs.getDualStatusBarHeightDp(prefs, ctx))
+                            val scale = computeEffectiveIconScale(nic, row2HeightPx, h, prefs)
+                            fitNicChildrenToHeight(nic, row2HeightPx, scale)
+                        }
                     } else {
                         h.fNicMaxIcons.setInt(nic, stockMaxIcons)
+                        if (stockIconSize > 0) {
+                            h.fNicIconSize?.setInt(nic, stockIconSize)
+                        }
+                        if (nic is ViewGroup) {
+                            resetNicChildrenScale(nic)
+                        }
                     }
                 }
             }
@@ -335,12 +512,25 @@ internal object DualStatusBarHook {
             }
 
             module.hook(h.nicCalcTranslationsMethod).intercept { chain ->
+                val nic = chain.thisObject as? View
                 try {
-                    applyNicState(chain.thisObject as? View)
+                    applyNicState(nic)
                 } catch (t: Throwable) {
-                    module.logError(TAG, "nicCalcTranslations error", t)
+                    module.logError(TAG, "nicCalcTranslations pre-hook error", t)
                 }
-                chain.proceed()
+                val result = chain.proceed()
+                try {
+                    if (nic is ViewGroup &&
+                        isOurNic(nic) &&
+                        NotifixPrefs.isDualStatusBarEnabled(prefs, nic.context) &&
+                        isPortraitConfig(nic.context)
+                    ) {
+                        compactNicIconTranslations(nic, h, prefs)
+                    }
+                } catch (t: Throwable) {
+                    module.logError(TAG, "nicCalcTranslations post-hook error", t)
+                }
+                result
             }
 
             // 6. Prevent ongoing activity chips / HUN from hiding Row 2 notification icons.
@@ -370,7 +560,7 @@ internal object DualStatusBarHook {
 
             module.hook(h.adjustVisibilityMethod).intercept { chain ->
                 try {
-                    if (keepNicVisible(chain.getArg(0) as? View)) {
+                    if (keepNicVisible(chain.getArg(h.adjustVisibilityViewArgIndex) as? View)) {
                         return@intercept null
                     }
                 } catch (t: Throwable) {
@@ -402,15 +592,19 @@ internal object DualStatusBarHook {
                 chain.proceed()
             }
 
-            module.hook(h.emit14Method).intercept { chain ->
-                val result = chain.proceed()
-                try {
-                    val view = h.fEmit14NotifArea.get(chain.thisObject) as? View
-                    keepNicVisible(view)
-                } catch (t: Throwable) {
-                    module.logError(TAG, "emit14 error", t)
+            val emitMethod = h.emitMethod
+            val fEmitNotifArea = h.fEmitNotifArea
+            if (emitMethod != null && fEmitNotifArea != null) {
+                module.hook(emitMethod).intercept { chain ->
+                    val result = chain.proceed()
+                    try {
+                        val view = fEmitNotifArea.get(chain.thisObject) as? View
+                        keepNicVisible(view)
+                    } catch (t: Throwable) {
+                        module.logError(TAG, "emit error", t)
+                    }
+                    result
                 }
-                result
             }
 
             // 7. Set ViewModel.maxIcons before bindWhileAttached starts collecting.
@@ -437,32 +631,106 @@ internal object DualStatusBarHook {
                 chain.proceed()
             }
 
-            module.logInfo(TAG, "Hooked StatusBarWindowControllerImpl, PhoneStatusBarView, CollapsedStatusBarFragment, NotificationIconContainer")
+            module.logInfo(TAG, "Hooked StatusBarWindowControllerImpl, PhoneStatusBarView, NotificationIconContainer")
         } catch (t: Throwable) {
             module.logError(TAG, "Init failed (falling back to stock SystemUI)", t)
         }
     }
 
-    private fun expandLayoutParams(
+    private fun resolveStockHeightPx(context: Context, observedHeightPx: Int): Int {
+        if (observedHeightPx > 0 && observedHeightPx != lastAppliedTotalHeightPx) {
+            cachedStockHeightPx = observedHeightPx
+            return observedHeightPx
+        }
+        if (cachedStockHeightPx > 0) {
+            return cachedStockHeightPx
+        }
+        val res = context.resources
+        val idPortrait = res.getIdentifier("status_bar_height_portrait", "dimen", "android")
+        val idDefault = res.getIdentifier("status_bar_height", "dimen", "android")
+        val dimenH = when {
+            idPortrait != 0 -> res.getDimensionPixelSize(idPortrait)
+            idDefault != 0 -> res.getDimensionPixelSize(idDefault)
+            else -> dpToPx(context, 28)
+        }
+        if (dimenH > 0) {
+            cachedStockHeightPx = dimenH
+        }
+        return dimenH.coerceAtLeast(1)
+    }
+
+    private fun computeDualLayoutMetrics(
+        context: Context,
+        stockHeightPx: Int,
+        cutoutHeightPx: Int,
+        paddingTopPx: Int,
+        prefs: SharedPreferences?
+    ): DualLayoutMetrics {
+        val row2HeightPx = dpToPx(context, NotifixPrefs.getDualStatusBarHeightDp(prefs, context))
+        val row1Row2GapPx = dpToPx(context, NotifixPrefs.getRow1Row2GapDp(prefs, context))
+        val topReducePx = dpToPx(context, NotifixPrefs.getRow1TopGapReduceDp(prefs, context))
+
+        val row1ContentHeightPx = dpToPx(context, 22).coerceAtLeast(1)
+        val stockCenterY = stockHeightPx / 2
+        val rawTopMargin = stockCenterY - topReducePx - paddingTopPx - row1ContentHeightPx / 2
+        val row1TopMarginPx = rawTopMargin.coerceAtLeast(0)
+        val maxShiftUpPx = dpToPx(context, 12)
+        val row1TranslationYPx = if (rawTopMargin < 0) {
+            rawTopMargin.coerceAtLeast(-maxShiftUpPx)
+        } else {
+            0
+        }
+
+        // Row 1 text/icons have ~4dp internal bottom slack inside the 22dp container.
+        val row1VisualBottomPx = paddingTopPx + row1TopMarginPx + row1TranslationYPx +
+            row1ContentHeightPx - dpToPx(context, 4)
+        val minClearCutoutY = if (cutoutHeightPx > 0) paddingTopPx + cutoutHeightPx else 0
+        val row2TopPx = maxOf(row1VisualBottomPx, minClearCutoutY) + row1Row2GapPx
+        val totalHeightPx = row2TopPx + row2HeightPx + dpToPx(context, 1)
+
+        return DualLayoutMetrics(
+            row1TopMarginPx = row1TopMarginPx,
+            row1TranslationYPx = row1TranslationYPx,
+            row1ContentHeightPx = row1ContentHeightPx,
+            row2TopPx = row2TopPx,
+            row2HeightPx = row2HeightPx,
+            totalHeightPx = totalHeightPx
+        )
+    }
+
+    private fun getCutoutHeightPx(context: Context, sbView: ViewGroup?, h: ReflectionHandles? = null): Int {
+        val viewCutout = if (sbView != null && h != null) {
+            runCatching { h.fDisplayCutout?.get(sbView) as? DisplayCutout }.getOrNull()
+                ?: sbView.rootWindowInsets?.displayCutout
+        } else {
+            null
+        }
+        val cutout = viewCutout ?: runCatching { context.display?.cutout }.getOrNull()
+        val height = cutout?.boundingRectTop?.height() ?: -1
+        if (height >= 0) {
+            cachedCutoutHeightPx = height
+            return height
+        }
+        return if (cachedCutoutHeightPx >= 0) cachedCutoutHeightPx else 0
+    }
+
+    private fun setLayoutParamsHeight(
         lp: WindowManager.LayoutParams,
-        extraPx: Int,
+        targetHeightPx: Int,
         h: ReflectionHandles
     ) {
         if (lp.height > 0) {
-            lp.height += extraPx
+            lp.height = targetHeightPx
         }
         val providers = h.fProvidedInsets.get(lp) as? Array<*> ?: return
         for (provider in providers) {
             if (provider == null) continue
             val insetsSize = h.getInsetsSizeMethod.invoke(provider) as? Insets ?: continue
             if (insetsSize.top > 0) {
-                val expanded = Insets.of(
-                    insetsSize.left,
-                    insetsSize.top + extraPx,
-                    insetsSize.right,
-                    insetsSize.bottom
+                h.setInsetsSizeMethod.invoke(
+                    provider,
+                    Insets.of(insetsSize.left, targetHeightPx, insetsSize.right, insetsSize.bottom)
                 )
-                h.setInsetsSizeMethod.invoke(provider, expanded)
             }
         }
     }
@@ -479,7 +747,7 @@ internal object DualStatusBarHook {
         val lp = FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             0,
-            Gravity.BOTTOM
+            Gravity.TOP
         )
         sbView.addView(row2, lp)
         return row2
@@ -487,8 +755,9 @@ internal object DualStatusBarHook {
 
     private fun attachRow2PreDrawGuard(row2: FrameLayout, prefs: SharedPreferences?) {
         val id = row2.resources.getIdentifier("notificationIcons", "id", row2.context.packageName)
-        if (row2.getTag(if (id != 0) id else 0x7f0b9999) == PREDRAW_TAG) return
-        row2.setTag(if (id != 0) id else 0x7f0b9999, PREDRAW_TAG)
+        val tagKey = if (id != 0) id else 0x7f0b9999
+        if (row2.getTag(tagKey) == PREDRAW_TAG) return
+        row2.setTag(tagKey, PREDRAW_TAG)
 
         row2.viewTreeObserver.addOnPreDrawListener {
             try {
@@ -519,47 +788,65 @@ internal object DualStatusBarHook {
         prefs: SharedPreferences?
     ) {
         val row2 = sbView.findViewWithTag<View>(ROW2_TAG) as? FrameLayout ?: ensureRow2View(sbView)
-        val contents = h.fStatusBarContents.get(sbView) as? ViewGroup
         val pkg = sbView.context.packageName
-        val centeredAreaId = sbView.resources.getIdentifier("centered_area", "id", pkg)
-        val centeredArea = if (centeredAreaId != 0) sbView.findViewById<View>(centeredAreaId) else null
-        val notifIconAreaId = sbView.resources.getIdentifier("notification_icon_area", "id", pkg)
-        val notifIconArea = if (notifIconAreaId != 0) sbView.findViewById<ViewGroup>(notifIconAreaId) else null
+        val contents = (runCatching { h.fStatusBarContents?.get(sbView) as? ViewGroup }.getOrNull())
+            ?: sbView.resources.getIdentifier("status_bar_contents", "id", pkg).let { id ->
+                if (id != 0) sbView.findViewById<ViewGroup>(id) else null
+            }
+        val centeredArea = sbView.resources.getIdentifier("centered_area", "id", pkg).let { id ->
+            if (id != 0) sbView.findViewById<View>(id) else null
+        }
+        val notifIconArea = sbView.resources.getIdentifier("notification_icon_area", "id", pkg).let { id ->
+            if (id != 0) sbView.findViewById<ViewGroup>(id) else null
+        }
         val nic = sbView.findViewWithTag<View>(NIC_TAG)
             ?: sbView.resources.getIdentifier("notificationIcons", "id", pkg).let { id ->
                 if (id != 0) sbView.findViewById<View>(id) else null
             }
 
-        val active = NotifixPrefs.isDualStatusBarEnabled(prefs, sbView.context) && isPortraitConfig(sbView.context)
+        val ctx = sbView.context
+        val active = NotifixPrefs.isDualStatusBarEnabled(prefs, ctx) && isPortraitConfig(ctx)
         val sbLp = sbView.layoutParams ?: return
-        val row1Height = sbLp.height
+        val observedHeightPx = sbLp.height
 
-        if (active && row1Height > 0) {
-            val extraPx = dpToPx(sbView.context, NotifixPrefs.getDualStatusBarHeightDp(prefs, sbView.context))
-            sbLp.height = row1Height + extraPx
+        if (active && observedHeightPx > 0) {
+            cachedPaddingTopPx = sbView.paddingTop
+            val stockHeightPx = resolveStockHeightPx(ctx, observedHeightPx)
+            val cutoutH = getCutoutHeightPx(ctx, sbView, h)
+            val metrics = computeDualLayoutMetrics(ctx, stockHeightPx, cutoutH, sbView.paddingTop, prefs)
+            lastAppliedTotalHeightPx = metrics.totalHeightPx
+
+            sbView.clipChildren = false
+            sbView.clipToPadding = false
+            sbLp.height = metrics.totalHeightPx
             sbView.layoutParams = sbLp
 
             if (contents != null) {
                 val cLp = contents.layoutParams as? FrameLayout.LayoutParams
                 if (cLp != null) {
-                    cLp.height = row1Height
+                    cLp.height = metrics.row1ContentHeightPx
                     cLp.gravity = Gravity.TOP
+                    cLp.topMargin = metrics.row1TopMarginPx
                     contents.layoutParams = cLp
                 }
+                contents.translationY = metrics.row1TranslationYPx.toFloat()
             }
             if (centeredArea != null) {
                 val caLp = centeredArea.layoutParams as? FrameLayout.LayoutParams
                 if (caLp != null) {
-                    caLp.height = row1Height
+                    caLp.height = metrics.row1ContentHeightPx
                     caLp.gravity = Gravity.TOP
+                    caLp.topMargin = metrics.row1TopMarginPx
                     centeredArea.layoutParams = caLp
                 }
+                centeredArea.translationY = metrics.row1TranslationYPx.toFloat()
             }
 
             val r2Lp = row2.layoutParams as? FrameLayout.LayoutParams
-                ?: FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, extraPx, Gravity.BOTTOM)
-            r2Lp.height = extraPx
-            r2Lp.gravity = Gravity.BOTTOM
+                ?: FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, metrics.row2HeightPx, Gravity.TOP)
+            r2Lp.height = metrics.row2HeightPx
+            r2Lp.gravity = Gravity.TOP
+            r2Lp.topMargin = (metrics.row2TopPx - sbView.paddingTop).coerceAtLeast(0)
             row2.layoutParams = r2Lp
             if (contents != null) {
                 row2.setPaddingRelative(contents.paddingStart, 0, contents.paddingEnd, 0)
@@ -576,30 +863,50 @@ internal object DualStatusBarHook {
                 row2.addView(nic, nicLp)
             }
             if (nic != null) {
-                h.fNicMaxIcons.setInt(nic, NotifixPrefs.getDualStatusBarMaxIcons(prefs, sbView.context))
+                h.fNicMaxIcons.setInt(nic, NotifixPrefs.getDualStatusBarMaxIcons(prefs, ctx))
                 nic.visibility = View.VISIBLE
                 nic.alpha = 1f
+                if (nic is ViewGroup) {
+                    nic.clipChildren = false
+                    nic.clipToPadding = false
+                    val scale = computeEffectiveIconScale(nic, metrics.row2HeightPx, h, prefs)
+                    fitNicChildrenToHeight(nic, metrics.row2HeightPx, scale)
+                }
             }
             if (notifIconArea != null) {
                 notifIconArea.visibility = View.GONE
             }
         } else {
+            if (observedHeightPx == lastAppliedTotalHeightPx && cachedStockHeightPx > 0) {
+                sbLp.height = cachedStockHeightPx
+                sbView.layoutParams = sbLp
+            }
             if (contents != null) {
-                val cLp = contents.layoutParams
-                if (cLp != null && cLp.height != ViewGroup.LayoutParams.MATCH_PARENT) {
+                val cLp = contents.layoutParams as? FrameLayout.LayoutParams
+                if (cLp != null && (cLp.height != ViewGroup.LayoutParams.MATCH_PARENT || cLp.topMargin != 0)) {
                     cLp.height = ViewGroup.LayoutParams.MATCH_PARENT
+                    cLp.topMargin = 0
                     contents.layoutParams = cLp
                 }
+                contents.translationY = 0f
             }
             if (centeredArea != null) {
-                val caLp = centeredArea.layoutParams
-                if (caLp != null && caLp.height != ViewGroup.LayoutParams.MATCH_PARENT) {
+                val caLp = centeredArea.layoutParams as? FrameLayout.LayoutParams
+                if (caLp != null && (caLp.height != ViewGroup.LayoutParams.MATCH_PARENT || caLp.topMargin != 0)) {
                     caLp.height = ViewGroup.LayoutParams.MATCH_PARENT
+                    caLp.topMargin = 0
                     centeredArea.layoutParams = caLp
                 }
+                centeredArea.translationY = 0f
             }
             if (nic != null) {
                 h.fNicMaxIcons.setInt(nic, stockMaxIcons)
+                if (stockIconSize > 0) {
+                    h.fNicIconSize?.setInt(nic, stockIconSize)
+                }
+                if (nic is ViewGroup) {
+                    resetNicChildrenScale(nic)
+                }
             }
             if (nic != null && notifIconArea != null && nic.parent !== notifIconArea) {
                 (nic.parent as? ViewGroup)?.removeView(nic)
@@ -613,6 +920,172 @@ internal object DualStatusBarHook {
                 notifIconArea.visibility = View.VISIBLE
             }
             row2.visibility = View.GONE
+        }
+    }
+
+    private fun getBaseDrawingSizePx(
+        child: View?,
+        h: ReflectionHandles,
+        context: Context
+    ): Float {
+        val fallback = dpToPx(context, 15).toFloat().coerceAtLeast(1f)
+        if (child == null || !h.sbIconViewClass.isInstance(child)) return fallback
+        return try {
+            val drawSize = h.fIconDrawingSize?.getInt(child)?.toFloat() ?: 0f
+            val newFit = h.fIconScaleToFitNew?.getFloat(child) ?: 1f
+            if (drawSize > 0f && newFit > 0f) drawSize * newFit else fallback
+        } catch (_: Throwable) {
+            fallback
+        }
+    }
+
+    private fun computeEffectiveIconScale(
+        nic: ViewGroup,
+        row2HeightPx: Int,
+        h: ReflectionHandles,
+        prefs: SharedPreferences?
+    ): Float {
+        val requested = NotifixPrefs.getDualStatusBarIconScalePct(prefs, nic.context) / 100f
+        val firstChild = if (nic.childCount > 0) nic.getChildAt(0) else null
+        val baseDrawing = getBaseDrawingSizePx(firstChild, h, nic.context)
+        val maxSafeScale = if (row2HeightPx > 0) {
+            (row2HeightPx.toFloat() / baseDrawing).coerceIn(0.5f, 1.6f)
+        } else {
+            1.6f
+        }
+        return requested.coerceIn(0.5f, maxSafeScale)
+    }
+
+    private fun fitNicChildrenToHeight(nic: ViewGroup, row2HeightPx: Int, scale: Float) {
+        if (row2HeightPx <= 0) return
+        val centerY = row2HeightPx / 2f
+        for (i in 0 until nic.childCount) {
+            val child = nic.getChildAt(i) ?: continue
+            val childHeight = child.height.takeIf { it > 0 } ?: child.measuredHeight
+            if (childHeight <= 0) continue
+            val childWidth = child.width.takeIf { it > 0 } ?: child.measuredWidth
+            child.pivotX = childWidth / 2f
+            child.pivotY = childHeight / 2f
+            child.scaleX = scale
+            child.scaleY = scale
+            child.translationY = centerY - (child.top + childHeight / 2f)
+        }
+    }
+
+    private fun compactNicIconTranslations(
+        nic: ViewGroup,
+        h: ReflectionHandles,
+        prefs: SharedPreferences?
+    ) {
+        val nicWidth = nic.width
+        if (nicWidth <= 0) return
+
+        val childCount = nic.childCount
+        if (childCount == 0) return
+
+        @Suppress("UNCHECKED_CAST")
+        val iconStates = h.fNicIconStates.get(nic) as? Map<View, Any> ?: return
+        val ctx = nic.context
+        val isRtl = nic.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        val leftBound = nic.paddingStart.toFloat()
+        val rightBound = (nicWidth - nic.paddingEnd).toFloat()
+        if (rightBound <= leftBound) return
+
+        val row2HeightPx = nic.height.takeIf { it > 0 }
+            ?: dpToPx(ctx, NotifixPrefs.getDualStatusBarHeightDp(prefs, ctx))
+        val scale = computeEffectiveIconScale(nic, row2HeightPx, h, prefs)
+        val gapPx = dpToPx(ctx, NotifixPrefs.getDualStatusBarIconSpacingDp(prefs, ctx)).toFloat()
+        val maxIcons = h.fNicMaxIcons.getInt(nic)
+        val centerY = row2HeightPx / 2f
+
+        var cursorX = 0f
+        var cursorInitialized = false
+        var firstOverflowIndex = -1
+        var wasOverflowForced = false
+        var visualOverflowStart = 0f
+        var showingOverflowDot = false
+        var firstVisibleState: Any? = null
+
+        for (i in 0 until childCount) {
+            val child = nic.getChildAt(i) ?: continue
+            val iconState = iconStates[child] ?: continue
+            if (firstVisibleState == null) {
+                firstVisibleState = iconState
+            }
+
+            val appear = h.fIconAppearAmount.getFloat(iconState)
+            val hidden = h.fViewStateHidden.getBoolean(iconState)
+            val slotW = child.width.toFloat().let { if (it > 0f) it else child.measuredWidth.toFloat() }
+            val slotH = child.height.toFloat().let { if (it > 0f) it else child.measuredHeight.toFloat() }
+            val baseDrawingW = getBaseDrawingSizePx(child, h, ctx)
+            val visualW = baseDrawingW * scale
+            val innerLeftPad = ((slotW - visualW) / 2f).coerceAtLeast(0f)
+
+            if (!cursorInitialized) {
+                cursorX = leftBound - innerLeftPad
+                cursorInitialized = true
+            }
+
+            // Keep ViewState aligned with our vertical centering and icon scale so applyIconStates() preserves them.
+            h.fViewStateScaleX.setFloat(iconState, scale)
+            h.fViewStateScaleY.setFloat(iconState, scale)
+            if (slotH > 0f) {
+                val targetTy = centerY - (child.top + slotH / 2f)
+                h.fViewStateYTranslation.setFloat(iconState, targetTy)
+            }
+
+            val forceOverflow = (h.nicShouldForceOverflowMethod?.invoke(nic, i, appear, maxIcons) as? Boolean)
+                ?: (i >= maxIcons && appear > 0f)
+            val isLast = i == childCount - 1
+            val dotReserve = if (isLast) 0f else (visualW * 0.5f).coerceAtLeast(dpToPx(ctx, 8).toFloat())
+            val visualRight = cursorX + innerLeftPad + visualW + dotReserve
+            val overflowing = forceOverflow || (visualRight > rightBound)
+
+            if (firstOverflowIndex == -1 && overflowing) {
+                firstOverflowIndex = i
+                wasOverflowForced = forceOverflow
+                visualOverflowStart = cursorX
+            }
+
+            if (firstOverflowIndex == -1) {
+                h.fIconVisibleState.setInt(iconState, if (hidden) VISIBLE_HIDDEN else VISIBLE_ICON)
+                if (appear == 1f) {
+                    val tx = if (isRtl) nicWidth - cursorX - slotW else cursorX
+                    h.fViewStateXTranslation.setFloat(iconState, tx)
+                }
+                cursorX += appear * (visualW + gapPx)
+            } else {
+                val tx = if (isRtl) nicWidth - visualOverflowStart - slotW else visualOverflowStart
+                h.fViewStateXTranslation.setFloat(iconState, tx)
+                val visibleState = if (!showingOverflowDot) {
+                    if (appear < 0.8f || !isLast) {
+                        showingOverflowDot = true
+                        if (isLast) VISIBLE_DOT else VISIBLE_HIDDEN
+                    } else {
+                        VISIBLE_ICON
+                    }
+                } else {
+                    if (isLast) VISIBLE_DOT else VISIBLE_HIDDEN
+                }
+                h.fIconVisibleState.setInt(iconState, visibleState)
+            }
+        }
+
+        h.fNicFirstOverflowIndex.setInt(nic, firstOverflowIndex)
+        h.fNicWasOverflowForced.setBoolean(nic, wasOverflowForced)
+        h.fNicVisualOverflowStart.setFloat(nic, visualOverflowStart)
+        h.fNicIsShowingOverflowDot.setBoolean(nic, showingOverflowDot)
+        if (firstVisibleState != null) {
+            h.fNicFirstVisibleIconState.set(nic, firstVisibleState)
+        }
+    }
+
+    private fun resetNicChildrenScale(nic: ViewGroup) {
+        for (i in 0 until nic.childCount) {
+            val child = nic.getChildAt(i) ?: continue
+            child.scaleX = 1f
+            child.scaleY = 1f
+            child.translationY = 0f
         }
     }
 
@@ -635,6 +1108,6 @@ internal object DualStatusBarHook {
             TypedValue.COMPLEX_UNIT_DIP,
             dp.toFloat(),
             context.resources.displayMetrics
-        ).toInt()
+        ).roundToInt()
     }
 }

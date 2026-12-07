@@ -45,17 +45,11 @@ class NotifixModule : XposedModule() {
         val prefs = safeRemotePreferences()
         when (param.packageName) {
             PKG_ANDROID -> {
-                if (NotifixPrefs.isSortEnabled(prefs)) {
-                    SystemServerSortHook.init(this, param.classLoader)
-                }
+                SystemServerSortHook.init(this, param.classLoader, prefs)
             }
             PKG_SYSTEMUI -> {
-                if (NotifixPrefs.isSortEnabled(prefs)) {
-                    SystemUiSortHook.init(this, param.classLoader)
-                }
-                if (NotifixPrefs.isHeadsUpNewestEnabled(prefs)) {
-                    HeadsUpNewestOnlyHook.init(this, param.classLoader)
-                }
+                SystemUiSortHook.init(this, param.classLoader, prefs)
+                HeadsUpNewestOnlyHook.init(this, param.classLoader, prefs)
                 DualStatusBarHook.init(this, param.classLoader, prefs)
             }
         }

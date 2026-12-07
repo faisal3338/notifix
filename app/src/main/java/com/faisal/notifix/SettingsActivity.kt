@@ -42,8 +42,16 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var dualSbSwitch: MaterialSwitch
     private lateinit var heightBadge: TextView
     private lateinit var heightSlider: Slider
+    private lateinit var row1Row2GapBadge: TextView
+    private lateinit var row1Row2GapSlider: Slider
+    private lateinit var row1TopGapBadge: TextView
+    private lateinit var row1TopGapSlider: Slider
     private lateinit var maxIconsBadge: TextView
     private lateinit var maxIconsSlider: Slider
+    private lateinit var iconScaleBadge: TextView
+    private lateinit var iconScaleSlider: Slider
+    private lateinit var iconSpacingBadge: TextView
+    private lateinit var iconSpacingSlider: Slider
     private lateinit var sortSwitch: MaterialSwitch
     private lateinit var headsUpSwitch: MaterialSwitch
 
@@ -178,6 +186,98 @@ class SettingsActivity : AppCompatActivity() {
         }
         heightBadge = heightPair.first
         heightSlider = heightPair.second
+
+        dualContent.addView(createDivider(colorOutlineVariant))
+
+        val row1Row2GapPair = createSliderRow(
+            parent = dualContent,
+            title = "Row 1 → Row 2 Gap",
+            min = NotifixPrefs.MIN_ROW1_ROW2_GAP_DP.toFloat(),
+            max = NotifixPrefs.MAX_ROW1_ROW2_GAP_DP.toFloat(),
+            initial = NotifixPrefs.DEFAULT_ROW1_ROW2_GAP_DP.toFloat(),
+            titleColor = colorOnSurface,
+            badgeBg = colorSecondaryContainer,
+            badgeFg = colorOnSecondaryContainer,
+            formatBadge = { "${it.toInt()} dp" }
+        ) { value ->
+            if (!suppressListeners) {
+                saveInt(NotifixPrefs.KEY_ROW1_ROW2_GAP_DP, NotifixPrefs.GLOBAL_ROW1_ROW2_GAP_DP, value.toInt())
+            }
+        }
+        row1Row2GapBadge = row1Row2GapPair.first
+        row1Row2GapSlider = row1Row2GapPair.second
+
+        dualContent.addView(createDivider(colorOutlineVariant))
+
+        val row1TopGapPair = createSliderRow(
+            parent = dualContent,
+            title = "Row 1 Top Offset",
+            min = NotifixPrefs.MIN_ROW1_TOP_GAP_REDUCE_DP.toFloat(),
+            max = NotifixPrefs.MAX_ROW1_TOP_GAP_REDUCE_DP.toFloat(),
+            initial = NotifixPrefs.DEFAULT_ROW1_TOP_GAP_REDUCE_DP.toFloat(),
+            titleColor = colorOnSurface,
+            badgeBg = colorSecondaryContainer,
+            badgeFg = colorOnSecondaryContainer,
+            formatBadge = { "-${it.toInt()} dp" }
+        ) { value ->
+            if (!suppressListeners) {
+                saveInt(
+                    NotifixPrefs.KEY_ROW1_TOP_GAP_REDUCE_DP,
+                    NotifixPrefs.GLOBAL_ROW1_TOP_GAP_REDUCE_DP,
+                    value.toInt()
+                )
+            }
+        }
+        row1TopGapBadge = row1TopGapPair.first
+        row1TopGapSlider = row1TopGapPair.second
+
+        dualContent.addView(createDivider(colorOutlineVariant))
+
+        val iconScalePair = createSliderRow(
+            parent = dualContent,
+            title = "Notification Icon Size",
+            min = NotifixPrefs.MIN_DUAL_SB_ICON_SCALE_PCT.toFloat(),
+            max = NotifixPrefs.MAX_DUAL_SB_ICON_SCALE_PCT.toFloat(),
+            initial = NotifixPrefs.DEFAULT_DUAL_SB_ICON_SCALE_PCT.toFloat(),
+            titleColor = colorOnSurface,
+            badgeBg = colorSecondaryContainer,
+            badgeFg = colorOnSecondaryContainer,
+            formatBadge = { "${it.toInt()}%" }
+        ) { value ->
+            if (!suppressListeners) {
+                saveInt(
+                    NotifixPrefs.KEY_DUAL_SB_ICON_SCALE_PCT,
+                    NotifixPrefs.GLOBAL_DUAL_SB_ICON_SCALE_PCT,
+                    value.toInt()
+                )
+            }
+        }
+        iconScaleBadge = iconScalePair.first
+        iconScaleSlider = iconScalePair.second
+
+        dualContent.addView(createDivider(colorOutlineVariant))
+
+        val iconSpacingPair = createSliderRow(
+            parent = dualContent,
+            title = "Icon Spacing",
+            min = NotifixPrefs.MIN_DUAL_SB_ICON_SPACING_DP.toFloat(),
+            max = NotifixPrefs.MAX_DUAL_SB_ICON_SPACING_DP.toFloat(),
+            initial = NotifixPrefs.DEFAULT_DUAL_SB_ICON_SPACING_DP.toFloat(),
+            titleColor = colorOnSurface,
+            badgeBg = colorSecondaryContainer,
+            badgeFg = colorOnSecondaryContainer,
+            formatBadge = { "${it.toInt()} dp" }
+        ) { value ->
+            if (!suppressListeners) {
+                saveInt(
+                    NotifixPrefs.KEY_DUAL_SB_ICON_SPACING_DP,
+                    NotifixPrefs.GLOBAL_DUAL_SB_ICON_SPACING_DP,
+                    value.toInt()
+                )
+            }
+        }
+        iconSpacingBadge = iconSpacingPair.first
+        iconSpacingSlider = iconSpacingPair.second
 
         dualContent.addView(createDivider(colorOutlineVariant))
 
@@ -473,6 +573,30 @@ class SettingsActivity : AppCompatActivity() {
                 NotifixPrefs.getDualStatusBarHeightDp(localPrefs, this)
             )
         }
+        if (!rp.contains(NotifixPrefs.KEY_ROW1_ROW2_GAP_DP)) {
+            editor.putInt(
+                NotifixPrefs.KEY_ROW1_ROW2_GAP_DP,
+                NotifixPrefs.getRow1Row2GapDp(localPrefs, this)
+            )
+        }
+        if (!rp.contains(NotifixPrefs.KEY_ROW1_TOP_GAP_REDUCE_DP)) {
+            editor.putInt(
+                NotifixPrefs.KEY_ROW1_TOP_GAP_REDUCE_DP,
+                NotifixPrefs.getRow1TopGapReduceDp(localPrefs, this)
+            )
+        }
+        if (!rp.contains(NotifixPrefs.KEY_DUAL_SB_ICON_SCALE_PCT)) {
+            editor.putInt(
+                NotifixPrefs.KEY_DUAL_SB_ICON_SCALE_PCT,
+                NotifixPrefs.getDualStatusBarIconScalePct(localPrefs, this)
+            )
+        }
+        if (!rp.contains(NotifixPrefs.KEY_DUAL_SB_ICON_SPACING_DP)) {
+            editor.putInt(
+                NotifixPrefs.KEY_DUAL_SB_ICON_SPACING_DP,
+                NotifixPrefs.getDualStatusBarIconSpacingDp(localPrefs, this)
+            )
+        }
         if (!rp.contains(NotifixPrefs.KEY_DUAL_SB_MAX_ICONS)) {
             editor.putInt(
                 NotifixPrefs.KEY_DUAL_SB_MAX_ICONS,
@@ -502,6 +626,18 @@ class SettingsActivity : AppCompatActivity() {
             val heightDp = NotifixPrefs.getDualStatusBarHeightDp(prefs, this)
             heightSlider.value = heightDp.toFloat()
             heightBadge.text = "$heightDp dp"
+            val row1Row2GapDp = NotifixPrefs.getRow1Row2GapDp(prefs, this)
+            row1Row2GapSlider.value = row1Row2GapDp.toFloat()
+            row1Row2GapBadge.text = "$row1Row2GapDp dp"
+            val row1TopGapDp = NotifixPrefs.getRow1TopGapReduceDp(prefs, this)
+            row1TopGapSlider.value = row1TopGapDp.toFloat()
+            row1TopGapBadge.text = "-$row1TopGapDp dp"
+            val iconScalePct = NotifixPrefs.getDualStatusBarIconScalePct(prefs, this)
+            iconScaleSlider.value = iconScalePct.toFloat()
+            iconScaleBadge.text = "$iconScalePct%"
+            val iconSpacingDp = NotifixPrefs.getDualStatusBarIconSpacingDp(prefs, this)
+            iconSpacingSlider.value = iconSpacingDp.toFloat()
+            iconSpacingBadge.text = "$iconSpacingDp dp"
             val maxIcons = NotifixPrefs.getDualStatusBarMaxIcons(prefs, this)
             maxIconsSlider.value = maxIcons.toFloat()
             maxIconsBadge.text = "$maxIcons"

@@ -1,12 +1,16 @@
 package com.faisal.notifix.hooks
 
 import android.app.Notification
+import android.content.SharedPreferences
 import android.service.notification.StatusBarNotification
 import com.faisal.notifix.NotifixModule
+import com.faisal.notifix.NotifixPrefs
 import io.github.libxposed.api.XposedInterface
 import java.lang.reflect.Constructor
 import java.lang.reflect.Field
 import java.lang.reflect.Method
+import java.util.Collections
+import java.util.WeakHashMap
 import java.util.concurrent.Executor
 
 /**
@@ -36,6 +40,11 @@ internal object HeadsUpNewestOnlyHook {
         "com.android.systemui.statusbar.notification.headsup.HeadsUpManagerImpl"
     private const val CLS_PLUGGABLE =
         "com.android.systemui.statusbar.notification.collection.listbuilder.pluggable.Pluggable"
+    private const val CLS_UPDATE_SOURCE =
+        "com.android.systemui.statusbar.notification.collection.notifcollection.UpdateSource"
+
+    private val hookedClassLoaders: MutableSet<ClassLoader> =
+        Collections.synchronizedSet(Collections.newSetFromMap(WeakHashMap()))
 
     private class ReflectionHandles(cl: ClassLoader) {
         val coordinatorClass: Class<*> = cl.loadClass(CLS_HEADS_UP_COORDINATOR)
@@ -47,6 +56,7 @@ internal object HeadsUpNewestOnlyHook {
         val notifCollectionClass: Class<*> = cl.loadClass(CLS_NOTIF_COLLECTION)
         val headsUpManagerImplClass: Class<*> = cl.loadClass(CLS_HEADS_UP_MANAGER_IMPL)
         val pluggableClass: Class<*> = cl.loadClass(CLS_PLUGGABLE)
+        val updateSourceClass: Class<*>? = runCatching { cl.loadClass(CLS_UPDATE_SOURCE) }.getOrNull()
         val kotlinPairClass: Class<*> = cl.loadClass("kotlin.Pair")
 
         val handlePostedEntryMethod: Method = coordinatorClass.getDeclaredMethod(
@@ -76,21 +86,60 @@ internal object HeadsUpNewestOnlyHook {
             String::class.java
         ).apply { isAccessible = true }
 
+        val isPinnedByUserMethod: Method? = runCatching {
+            headsUpManagerImplClass.getDeclaredMethod(
+                "isPinnedByUser",
+                String::class.java
+            ).apply { isAccessible = true }
+        }.getOrNull()
+
         val invalidateListMethod: Method = pluggableClass.getDeclaredMethod(
             "invalidateList",
             String::class.java
         ).apply { isAccessible = true }
 
-        val postedEntryCtor: Constructor<*> = postedEntryClass.getDeclaredConstructor(
-            notifEntryClass,
-            Boolean::class.javaPrimitiveType,
-            Boolean::class.javaPrimitiveType,
-            Boolean::class.javaPrimitiveType,
-            Boolean::class.javaPrimitiveType,
-            Boolean::class.javaPrimitiveType,
-            Boolean::class.javaPrimitiveType,
-            Boolean::class.javaPrimitiveType
-        ).apply { isAccessible = true }
+        // Android 16 QPR / 17 (SDK 37):
+        // (NotificationEntry, boolean wasAdded, UpdateSource wasUpdatedBy,
+        //  boolean shouldHeadsUpEver, boolean shouldHeadsUpAgain,
+        //  boolean isFromUserAction, boolean isHeadsUpEntry, boolean isPinnedByUser, boolean isBinding)
+        val postedEntryCtor9: Constructor<*>? = updateSourceClass?.let { us ->
+            runCatching {
+                postedEntryClass.getDeclaredConstructor(
+                    notifEntryClass,
+                    Boolean::class.javaPrimitiveType,
+                    us,
+                    Boolean::class.javaPrimitiveType,
+                    Boolean::class.javaPrimitiveType,
+                    Boolean::class.javaPrimitiveType,
+                    Boolean::class.javaPrimitiveType,
+                    Boolean::class.javaPrimitiveType,
+                    Boolean::class.javaPrimitiveType
+                ).apply { isAccessible = true }
+            }.getOrNull()
+        }
+
+        // Android 16 initial:
+        // (NotificationEntry, boolean wasAdded, boolean wasUpdated,
+        //  boolean shouldHeadsUpEver, boolean shouldHeadsUpAgain,
+        //  boolean isPinnedByUser, boolean isHeadsUpEntry, boolean isBinding)
+        val postedEntryCtor8: Constructor<*>? = runCatching {
+            postedEntryClass.getDeclaredConstructor(
+                notifEntryClass,
+                Boolean::class.javaPrimitiveType,
+                Boolean::class.javaPrimitiveType,
+                Boolean::class.javaPrimitiveType,
+                Boolean::class.javaPrimitiveType,
+                Boolean::class.javaPrimitiveType,
+                Boolean::class.javaPrimitiveType,
+                Boolean::class.javaPrimitiveType
+            ).apply { isAccessible = true }
+        }.getOrNull()
+
+        init {
+            if (postedEntryCtor9 == null && postedEntryCtor8 == null) {
+                throw NoSuchMethodException("Unsupported HeadsUpCoordinator\$PostedEntry constructor signature")
+            }
+        }
 
         val kotlinPairCtor: Constructor<*> = kotlinPairClass.getDeclaredConstructor(
             Any::class.java,
@@ -124,10 +173,19 @@ internal object HeadsUpNewestOnlyHook {
             clazz.getDeclaredField(name).apply { isAccessible = true }
     }
 
-    fun init(module: NotifixModule, classLoader: ClassLoader) {
+    fun init(module: NotifixModule, classLoader: ClassLoader, prefs: SharedPreferences?) {
+        if (runCatching { classLoader.loadClass(CLS_HEADS_UP_COORDINATOR) }.isFailure) {
+            return
+        }
+        if (!hookedClassLoaders.add(classLoader)) {
+            return
+        }
         try {
             val h = ReflectionHandles(classLoader)
             module.hook(h.handlePostedEntryMethod).intercept { chain ->
+                if (!NotifixPrefs.isHeadsUpNewestEnabled(prefs, NotifixPrefs.currentAppContext())) {
+                    return@intercept chain.proceed()
+                }
                 onHandlePostedEntry(module, chain, h)
             }
             module.logInfo(TAG, "Hooked HeadsUpCoordinator.handlePostedEntry successfully")
@@ -245,17 +303,17 @@ internal object HeadsUpNewestOnlyHook {
             val isChildHun = headsUpManager != null &&
                 h.headsUpManagerImplClass.isInstance(headsUpManager) &&
                 (h.isHeadsUpEntryMethod.invoke(headsUpManager, newestKey) as Boolean)
+            val isChildPinned = headsUpManager != null &&
+                h.headsUpManagerImplClass.isInstance(headsUpManager) &&
+                ((h.isPinnedByUserMethod?.invoke(headsUpManager, newestKey) as? Boolean) == true)
             val isChildBinding = h.isEntryBindingMethod.invoke(coordinator, newestChild) as Boolean
 
-            val syntheticPosted = h.postedEntryCtor.newInstance(
-                newestChild,
-                false, // wasAdded
-                false, // wasUpdated
-                true,  // shouldHeadsUpEver
-                true,  // shouldHeadsUpAgain
-                false, // isPinnedByUser
-                isChildHun,
-                isChildBinding
+            val syntheticPosted = buildSyntheticPostedEntry(
+                h = h,
+                entry = newestChild,
+                isChildHun = isChildHun,
+                isChildPinned = isChildPinned,
+                isChildBinding = isChildBinding
             )
             h.bindForAsyncHeadsUpMethod.invoke(coordinator, syntheticPosted)
 
@@ -281,5 +339,39 @@ internal object HeadsUpNewestOnlyHook {
             module.logError(TAG, "Exception in handlePostedEntry hook; falling back to original", t)
             return chain.proceed()
         }
+    }
+
+    private fun buildSyntheticPostedEntry(
+        h: ReflectionHandles,
+        entry: Any,
+        isChildHun: Boolean,
+        isChildPinned: Boolean,
+        isChildBinding: Boolean
+    ): Any {
+        h.postedEntryCtor9?.let { ctor9 ->
+            return ctor9.newInstance(
+                entry,
+                false, // wasAdded
+                null,  // wasUpdatedBy (UpdateSource?)
+                true,  // shouldHeadsUpEver
+                true,  // shouldHeadsUpAgain
+                false, // isFromUserAction
+                isChildHun,
+                isChildPinned,
+                isChildBinding
+            )
+        }
+        val ctor8 = h.postedEntryCtor8
+            ?: throw IllegalStateException("No PostedEntry constructor available")
+        return ctor8.newInstance(
+            entry,
+            false, // wasAdded
+            false, // wasUpdated
+            true,  // shouldHeadsUpEver
+            true,  // shouldHeadsUpAgain
+            isChildPinned,
+            isChildHun,
+            isChildBinding
+        )
     }
 }

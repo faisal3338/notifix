@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Monochrome bell -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M43.5,33.5C43.5,31.57 45.07,30 47,30C48.93,30 50.5,31.57 50.5,33.5V34.2C56.1,35.6 59.8,40.4 59.8,46.6V53.8C59.8,56.5 61.1,59.0 63.3,60.7C64.2,61.4 63.7,62.9 62.5,62.9H31.5C30.3,62.9 29.8,61.4 30.7,60.7C32.9,59.0 34.2,56.5 34.2,53.8V46.6C34.2,40.4 37.9,35.6 43.5,34.2V33.5Z" />
+    <!-- Bell clapper -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M41.5,65.2H52.5C52.1,68.2 49.8,70.5 47,70.5C44.2,70.5 41.9,68.2 41.5,65.2Z" />
+    <!-- 3 notification rows -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillAlpha="0.55"
+        android:pathData="M56.5,41H66.5A2.5,2.5 0 0,1 66.5,46H56.5Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillAlpha="0.55"
+        android:pathData="M61.5,48.5H66.5A2.5,2.5 0 0,1 66.5,53.5H61.5Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillAlpha="0.55"
+        android:pathData="M61.5,56H66.5A2.5,2.5 0 0,1 66.5,61H61.5Z" />
+    <!-- Upward sort arrow -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M75.8,37.8L81.4,44.4C82.1,45.2 81.5,46.5 80.4,46.5H77.9V61.0C77.9,62.4 76.8,63.5 75.4,63.5H73.6C72.2,63.5 71.1,62.4 71.1,61.0V46.5H68.6C67.5,46.5 66.9,45.2 67.6,44.4L73.2,37.8C73.9,37.0 75.1,37.0 75.8,37.8Z" />
+</vector>
