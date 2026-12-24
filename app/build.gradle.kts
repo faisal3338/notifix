@@ -10,8 +10,8 @@ android {
         applicationId = "com.faisal.notifix"
         minSdk = 34
         targetSdk = 36
-        versionCode = 5
-        versionName = "1.3.1"
+        versionCode = 12
+        versionName = "1.3.8"
     }
 
     buildTypes {

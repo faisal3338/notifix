@@ -32,7 +32,25 @@ import java.util.concurrent.Executors
  */
 class SettingsActivity : AppCompatActivity() {
 
-    private val ioExecutor = Executors.newSingleThreadExecutor()
+    private companion object {
+        val ioExecutor = Executors.newSingleThreadExecutor()
+    }
+
+    private lateinit var preview: StatusPreview
+
+    private fun refreshPreview() {
+        val dual = dualSbSwitch.isChecked
+        preview.update(dual, heightSlider.value.toInt(), maxIconsSlider.value.toInt(),
+            iconScaleSlider.value.toInt(), iconSpacingSlider.value.toInt(),
+            row1Row2GapSlider.value.toInt(), row1TopGapSlider.value.toInt())
+        heightSlider.isEnabled = dual
+        maxIconsSlider.isEnabled = dual
+        row1TopGapSlider.isEnabled = dual
+        row1Row2GapSlider.isEnabled = dual
+        iconScaleSlider.isEnabled = dual
+        iconSpacingSlider.isEnabled = dual
+    }
+
     private var remotePrefs: SharedPreferences? = null
     private lateinit var localPrefs: SharedPreferences
 
@@ -96,6 +114,10 @@ class SettingsActivity : AppCompatActivity() {
         val colorSecondaryContainer = attrColor(com.google.android.material.R.attr.colorSecondaryContainer)
         val colorOnSecondaryContainer = attrColor(com.google.android.material.R.attr.colorOnSecondaryContainer)
 
+        val screen = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(colorSurface)
+        }
         val root = NestedScrollView(this).apply {
             setBackgroundColor(colorSurface)
             layoutParams = ViewGroup.LayoutParams(
@@ -111,7 +133,7 @@ class SettingsActivity : AppCompatActivity() {
         }
         root.addView(container)
 
-        ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(screen) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             insets
@@ -163,15 +185,22 @@ class SettingsActivity : AppCompatActivity() {
             subtitleColor = colorOnSurfaceVariant
         ) { isChecked ->
             if (!suppressListeners) {
+                refreshPreview()
                 saveBool(NotifixPrefs.KEY_DUAL_SB_ENABLED, NotifixPrefs.GLOBAL_DUAL_SB_ENABLED, isChecked)
             }
         }
 
         dualContent.addView(createDivider(colorOutlineVariant))
 
+        preview = StatusPreview(this)
+        screen.addView(preview, LinearLayout.LayoutParams(-1, dp(140)).apply {
+            setMargins(dp(16), dp(8), dp(16), dp(6))
+        })
+        screen.addView(root, LinearLayout.LayoutParams(-1, 0, 1f))
+
         val heightPair = createSliderRow(
             parent = dualContent,
-            title = "Row 2 Height",
+            title = "Row 2 Base Height",
             min = NotifixPrefs.MIN_DUAL_SB_HEIGHT_DP.toFloat(),
             max = NotifixPrefs.MAX_DUAL_SB_HEIGHT_DP.toFloat(),
             initial = NotifixPrefs.DEFAULT_DUAL_SB_HEIGHT_DP.toFloat(),
@@ -360,7 +389,7 @@ class SettingsActivity : AppCompatActivity() {
         )
 
         val note = TextView(this).apply {
-            text = "Dual Status Bar changes apply after restarting SystemUI. " +
+            text = "Live Apply · Release a slider to update the portrait status bar. Restart after enabling the module or if changes do not appear. " +
                 "Sort changes apply after rebooting or restarting SystemUI.\n" +
                 "Kill-switch: adb shell touch /data/local/tmp/dual_status_bar_disabled"
             setTextColor(colorOnSurfaceVariant)
@@ -370,7 +399,7 @@ class SettingsActivity : AppCompatActivity() {
         }
         container.addView(note)
 
-        setContentView(root)
+        setContentView(screen)
         loadValues()
 
         try {
@@ -519,10 +548,22 @@ class SettingsActivity : AppCompatActivity() {
             valueTo = max
             stepSize = 1f
             value = initial
+            var tracking = false
             addOnChangeListener { _, v, fromUser ->
                 badgeTv.text = formatBadge(v)
-                if (fromUser) onChanged(v)
+                if (fromUser) {
+                    refreshPreview()
+                    if (!tracking) onChanged(v)
+                }
             }
+            addOnSliderTouchListener(object : Slider.OnSliderTouchListener {
+                override fun onStartTrackingTouch(slider: Slider) { tracking = true }
+                override fun onStopTrackingTouch(slider: Slider) {
+                    tracking = false
+                    onChanged(slider.value)
+                }
+            })
+
         }
         parent.addView(slider)
         return badgeTv to slider
@@ -542,8 +583,10 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun saveBool(prefKey: String, globalKey: String, value: Boolean) {
-        localPrefs.edit().putBoolean(prefKey, value).apply()
-        remotePrefs?.edit()?.putBoolean(prefKey, value)?.apply()
+        val remote = remotePrefs
+        localPrefs.edit().putBoolean(prefKey, value)
+            .putBoolean("pending_$prefKey", remote == null).apply()
+        remote?.edit()?.putBoolean(prefKey, value)?.apply()
         val intVal = if (value) 1 else 0
         ioExecutor.execute {
             runRootCmd("settings put global $globalKey $intVal")
@@ -551,109 +594,144 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun saveInt(prefKey: String, globalKey: String, value: Int) {
-        localPrefs.edit().putInt(prefKey, value).apply()
-        remotePrefs?.edit()?.putInt(prefKey, value)?.apply()
+        val remote = remotePrefs
+        localPrefs.edit().putInt(prefKey, value)
+            .putBoolean("pending_$prefKey", remote == null).apply()
+        remote?.edit()?.putInt(prefKey, value)?.apply()
         ioExecutor.execute {
-            runRootCmd("settings put global $globalKey $value")
+            if (!runRootCmd("settings put global $globalKey $value")) {
+                runOnUiThread {
+                    Toast.makeText(this, "Live Apply needs root. Use Apply & Restart to retry.", Toast.LENGTH_SHORT).show()
+                }
+            }
         }
     }
 
     private fun syncLocalToRemote() {
         val rp = remotePrefs ?: return
         val editor = rp.edit()
-        if (!rp.contains(NotifixPrefs.KEY_DUAL_SB_ENABLED)) {
+        val synced = localPrefs.edit()
+        fun needsSync(key: String): Boolean {
+            val pending = localPrefs.getBoolean("pending_$key", false)
+            if (pending) synced.remove("pending_$key")
+            return pending || !rp.contains(key)
+        }
+        if (needsSync(NotifixPrefs.KEY_DUAL_SB_ENABLED)) {
             editor.putBoolean(
                 NotifixPrefs.KEY_DUAL_SB_ENABLED,
                 NotifixPrefs.isDualStatusBarEnabled(localPrefs, this)
             )
         }
-        if (!rp.contains(NotifixPrefs.KEY_DUAL_SB_HEIGHT_DP)) {
+        if (needsSync(NotifixPrefs.KEY_DUAL_SB_HEIGHT_DP)) {
             editor.putInt(
                 NotifixPrefs.KEY_DUAL_SB_HEIGHT_DP,
                 NotifixPrefs.getDualStatusBarHeightDp(localPrefs, this)
             )
         }
-        if (!rp.contains(NotifixPrefs.KEY_ROW1_ROW2_GAP_DP)) {
+        if (needsSync(NotifixPrefs.KEY_ROW1_ROW2_GAP_DP)) {
             editor.putInt(
                 NotifixPrefs.KEY_ROW1_ROW2_GAP_DP,
                 NotifixPrefs.getRow1Row2GapDp(localPrefs, this)
             )
         }
-        if (!rp.contains(NotifixPrefs.KEY_ROW1_TOP_GAP_REDUCE_DP)) {
+        if (needsSync(NotifixPrefs.KEY_ROW1_TOP_GAP_REDUCE_DP)) {
             editor.putInt(
                 NotifixPrefs.KEY_ROW1_TOP_GAP_REDUCE_DP,
                 NotifixPrefs.getRow1TopGapReduceDp(localPrefs, this)
             )
         }
-        if (!rp.contains(NotifixPrefs.KEY_DUAL_SB_ICON_SCALE_PCT)) {
+        if (needsSync(NotifixPrefs.KEY_DUAL_SB_ICON_SCALE_PCT)) {
             editor.putInt(
                 NotifixPrefs.KEY_DUAL_SB_ICON_SCALE_PCT,
                 NotifixPrefs.getDualStatusBarIconScalePct(localPrefs, this)
             )
         }
-        if (!rp.contains(NotifixPrefs.KEY_DUAL_SB_ICON_SPACING_DP)) {
+        if (needsSync(NotifixPrefs.KEY_DUAL_SB_ICON_SPACING_DP)) {
             editor.putInt(
                 NotifixPrefs.KEY_DUAL_SB_ICON_SPACING_DP,
                 NotifixPrefs.getDualStatusBarIconSpacingDp(localPrefs, this)
             )
         }
-        if (!rp.contains(NotifixPrefs.KEY_DUAL_SB_MAX_ICONS)) {
+        if (needsSync(NotifixPrefs.KEY_DUAL_SB_MAX_ICONS)) {
             editor.putInt(
                 NotifixPrefs.KEY_DUAL_SB_MAX_ICONS,
                 NotifixPrefs.getDualStatusBarMaxIcons(localPrefs, this)
             )
         }
-        if (!rp.contains(NotifixPrefs.KEY_SORT_ENABLED)) {
+        if (needsSync(NotifixPrefs.KEY_SORT_ENABLED)) {
             editor.putBoolean(
                 NotifixPrefs.KEY_SORT_ENABLED,
                 NotifixPrefs.isSortEnabled(localPrefs, this)
             )
         }
-        if (!rp.contains(NotifixPrefs.KEY_HEADS_UP_NEWEST_ENABLED)) {
+        if (needsSync(NotifixPrefs.KEY_HEADS_UP_NEWEST_ENABLED)) {
             editor.putBoolean(
                 NotifixPrefs.KEY_HEADS_UP_NEWEST_ENABLED,
                 NotifixPrefs.isHeadsUpNewestEnabled(localPrefs, this)
             )
         }
         editor.apply()
+        synced.apply()
     }
 
     private fun loadValues() {
         suppressListeners = true
         try {
             val prefs = remotePrefs ?: localPrefs
-            dualSbSwitch.isChecked = NotifixPrefs.isDualStatusBarEnabled(prefs, this)
-            val heightDp = NotifixPrefs.getDualStatusBarHeightDp(prefs, this)
+            fun source(key: String) = if (localPrefs.contains(key)) localPrefs else prefs
+            dualSbSwitch.isChecked = NotifixPrefs.isDualStatusBarEnabled(source(NotifixPrefs.KEY_DUAL_SB_ENABLED), this)
+            val heightDp = NotifixPrefs.getDualStatusBarHeightDp(source(NotifixPrefs.KEY_DUAL_SB_HEIGHT_DP), this)
             heightSlider.value = heightDp.toFloat()
             heightBadge.text = "$heightDp dp"
-            val row1Row2GapDp = NotifixPrefs.getRow1Row2GapDp(prefs, this)
+            val row1Row2GapDp = NotifixPrefs.getRow1Row2GapDp(source(NotifixPrefs.KEY_ROW1_ROW2_GAP_DP), this)
             row1Row2GapSlider.value = row1Row2GapDp.toFloat()
             row1Row2GapBadge.text = "$row1Row2GapDp dp"
-            val row1TopGapDp = NotifixPrefs.getRow1TopGapReduceDp(prefs, this)
+            val row1TopGapDp = NotifixPrefs.getRow1TopGapReduceDp(source(NotifixPrefs.KEY_ROW1_TOP_GAP_REDUCE_DP), this)
             row1TopGapSlider.value = row1TopGapDp.toFloat()
             row1TopGapBadge.text = "-$row1TopGapDp dp"
-            val iconScalePct = NotifixPrefs.getDualStatusBarIconScalePct(prefs, this)
+            val iconScalePct = NotifixPrefs.getDualStatusBarIconScalePct(source(NotifixPrefs.KEY_DUAL_SB_ICON_SCALE_PCT), this)
             iconScaleSlider.value = iconScalePct.toFloat()
             iconScaleBadge.text = "$iconScalePct%"
-            val iconSpacingDp = NotifixPrefs.getDualStatusBarIconSpacingDp(prefs, this)
+            val iconSpacingDp = NotifixPrefs.getDualStatusBarIconSpacingDp(source(NotifixPrefs.KEY_DUAL_SB_ICON_SPACING_DP), this)
             iconSpacingSlider.value = iconSpacingDp.toFloat()
             iconSpacingBadge.text = "$iconSpacingDp dp"
-            val maxIcons = NotifixPrefs.getDualStatusBarMaxIcons(prefs, this)
+            val maxIcons = NotifixPrefs.getDualStatusBarMaxIcons(source(NotifixPrefs.KEY_DUAL_SB_MAX_ICONS), this)
             maxIconsSlider.value = maxIcons.toFloat()
             maxIconsBadge.text = "$maxIcons"
             sortSwitch.isChecked = NotifixPrefs.isSortEnabled(prefs, this)
             headsUpSwitch.isChecked = NotifixPrefs.isHeadsUpNewestEnabled(prefs, this)
         } finally {
             suppressListeners = false
+            refreshPreview()
         }
     }
 
     private fun restartSystemUi() {
+        val values = with(NotifixPrefs) {
+            mapOf(
+                GLOBAL_DUAL_SB_ENABLED to if (dualSbSwitch.isChecked) 1 else 0,
+                GLOBAL_DUAL_SB_HEIGHT_DP to heightSlider.value.toInt(),
+                GLOBAL_DUAL_SB_MAX_ICONS to maxIconsSlider.value.toInt(),
+                GLOBAL_DUAL_SB_ICON_SCALE_PCT to iconScaleSlider.value.toInt(),
+                GLOBAL_DUAL_SB_ICON_SPACING_DP to iconSpacingSlider.value.toInt(),
+                GLOBAL_ROW1_TOP_GAP_REDUCE_DP to row1TopGapSlider.value.toInt(),
+                GLOBAL_ROW1_ROW2_GAP_DP to row1Row2GapSlider.value.toInt()
+            )
+        }
+        // Only fixed keys and integer slider values enter the command.
+        val verify = values.entries.joinToString(" && ") { (key, value) ->
+            """settings put global $key $value && [ "$(settings get global $key)" = "$value" ]"""
+        }
         ioExecutor.execute {
-            val ok = runRootCmd("killall com.android.systemui")
+            val saved = runRootCmd(verify)
+            val restarted = saved && runRootCmd("killall com.android.systemui")
             runOnUiThread {
-                val msg = if (ok) "Restarting SystemUI..." else "Root permission needed to restart SystemUI"
-                Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+                val msg = when {
+                    !saved -> "Could not verify settings. SystemUI was not restarted."
+                    !restarted -> "Settings verified. Could not restart SystemUI."
+                    else -> "Settings verified. Restart requested."
+                }
+                Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -673,5 +751,170 @@ class SettingsActivity : AppCompatActivity() {
             value.toFloat(),
             resources.displayMetrics
         ).toInt()
+    }
+}
+
+/** A portrait status bar drawn in dp, independent of the device's icon font. */
+private class StatusPreview(context: android.content.Context) : View(context) {
+    private val density = resources.displayMetrics.density
+    private val pen = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        strokeCap = android.graphics.Paint.Cap.ROUND
+        strokeJoin = android.graphics.Paint.Join.ROUND
+    }
+    private val arabic = resources.configuration.locales[0].language == "ar"
+    private var dual = true
+    private var row = 24f
+    private var bottomPad = 1f
+    private var limit = 20
+    private var scale = 1f
+    private var space = 2
+    private var gap = 2f
+    private var offset = 0
+    private val glyphs = listOf(
+        "M2 4H18V16H2Z M2 5L10 11L18 5",
+        "M3 3H17V14H9L5 17V14H3Z M7 8H13",
+        "M4 14H16L14 11V8A4 4 0 0 0 6 8V11Z M9 17H11",
+        "M3 7H6L8 4H12L14 7H17V16H3Z M13 11A3 3 0 1 1 7 11A3 3 0 1 1 13 11",
+        "M3 10L17 3L12 17L9 12Z M9 12L17 3",
+        "M8 14V5L16 3V12 M8 14A2.5 2.5 0 1 1 3 14A2.5 2.5 0 1 1 8 14 M16 12A2.5 2.5 0 1 1 11 12A2.5 2.5 0 1 1 16 12",
+        "M2 10H6L9 4L12 16L14 10H18",
+        "M10 17L3 10C-1 4 7 1 10 6C13 1 21 4 17 10Z"
+    ).map { androidx.core.graphics.PathParser.createPathFromPathData(it)!! }
+
+    fun update(enabled: Boolean, height: Int, count: Int, size: Int = 100,
+               spacing: Int = 2, distance: Int = 2, shift: Int = 0) {
+        dual = enabled
+        val layout = IconGeometry.layout(Math.round(height * density),
+            Math.round(distance * density), Math.round(density), IconGeometry.iconPixels(density, size))
+        row = layout.height / density
+        bottomPad = layout.bottom / density
+        limit = count
+        scale = size / 100f
+        space = spacing
+        gap = layout.gap / density
+        offset = shift
+        val target = Math.round((if (dual) maxOf(71,74-shift)+gap+row+bottomPad+66 else 126f)*density)
+        if (layoutParams.height != target) layoutParams = layoutParams.apply { this.height = target }
+        invalidate()
+    }
+
+    override fun onDraw(c: android.graphics.Canvas) {
+        super.onDraw(c)
+        c.save()
+        c.scale(density, density)
+        val w = width / density
+        val h = height / density
+        val white = -1
+        val ink = 0xff122c48.toInt()
+        val teal = 0xff066556.toInt()
+        val label = 0xff39536a.toInt()
+        fun box(x: Float, y: Float, r: Float, b: Float, radius: Float, color: Int) {
+            pen.color = color
+            c.drawRoundRect(x,y,r,b,radius,radius,pen)
+        }
+        fun text(value: String, x: Float, y: Float, size: Float, color: Int, end: Boolean = false) {
+            pen.textSize = size
+            pen.color = color
+            pen.textAlign = if (end) android.graphics.Paint.Align.RIGHT else android.graphics.Paint.Align.LEFT
+            c.drawText(value,x,y,pen)
+        }
+        pen.shader = android.graphics.LinearGradient(0f,0f,w,h,
+            intArrayOf(0xffe3eeff.toInt(),0xffedf6ff.toInt(),0xffd8f6ef.toInt()),
+            null,android.graphics.Shader.TileMode.CLAMP)
+        box(0f,0f,w,h,21f,white)
+        pen.shader = null
+        val title = if (arabic) "معاينة مباشرة" else "Live preview"
+        val mode = if (dual) {
+            if (arabic) "صفّان" else "Dual row"
+        } else if (arabic) "صف واحد" else "Single row"
+        pen.style = android.graphics.Paint.Style.STROKE
+        pen.strokeWidth = 1f
+        box(.5f,.5f,w-.5f,h-.5f,21f,0xffb7d3e3.toInt())
+        pen.style = android.graphics.Paint.Style.FILL
+        val dotX = if (arabic) w-20 else 20f
+        pen.color = 0xffb3ebdc.toInt()
+        c.drawCircle(dotX,22f,7f,pen)
+        pen.color = 0xff007a64.toInt()
+        c.drawCircle(dotX,22f,3.6f,pen)
+        pen.isFakeBoldText = true
+        text(title,if (arabic) w-34 else 34f,27f,16f,ink,arabic)
+        pen.isFakeBoldText = false
+        pen.textSize = 12f
+        val badge = pen.measureText(mode)+22f
+        if (w > badge+pen.measureText(title)*1.4f+60f) {
+            val left = if (arabic) 12f else w-12f-badge
+            box(left,10f,left+badge,34f,12f,0xffc2efe3.toInt())
+            text(mode,left+11,26f,12f,teal)
+        }
+        val y = 64f - if (dual) offset.coerceAtMost(12) else 0
+        val second = maxOf(71f,y+10f)+gap
+        val bottom = if (dual) second+row+bottomPad else 81f
+        box(10f,42f,w-10,bottom+9,14f,0xffc2d9e6.toInt())
+        box(10f,41f,w-10,bottom+7,14f,white)
+        box(w/2-7,47f,w/2+7,61f,7f,0xffcbd9e6.toInt())
+        pen.color = 0xff020407.toInt()
+        c.drawCircle(w/2,54f,5.8f,pen)
+        text(android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date()),22f,y+5,14f,ink)
+        for (i in 0..3) box(w-74+i*3.6f,y+1-i*2.5f,w-71.5f+i*3.6f,y+5,1f,ink)
+        pen.strokeWidth = 1.6f
+        pen.style = android.graphics.Paint.Style.STROKE
+        for (r in listOf(5f,9f)) c.drawArc(w-51-r,y+4-r,w-51+r,y+4+r,225f,90f,false,pen)
+        pen.style = android.graphics.Paint.Style.FILL
+        c.drawCircle(w-51,y+4,1.5f,pen)
+        box(w-41,y-6,w-20,y+6,6f,ink)
+        text("87",w-36,y+3.3f,9f,white)
+        val size = if (dual) IconGeometry.size(row, 1f, scale) else 15f
+        val step = size + if (dual) space else 2
+        val start = if (dual) 21f else 89f
+        val available = if (dual) w-42 else w/2-12-start
+        val shown = minOf(if (dual) limit else 3, ((available+step-size)/step).toInt().coerceAtLeast(0))
+        c.save()
+        if (dual) c.clipRect(12f,second,w-12,second+row)
+        pen.style = android.graphics.Paint.Style.STROKE
+        pen.strokeWidth = 2.1f
+        pen.color = ink
+        repeat(shown) { i ->
+            c.save()
+            val x = if (dual && layoutDirection == LAYOUT_DIRECTION_RTL) w-start-size-i*step else start+i*step
+            c.translate(x,(if (dual) second+row/2f else y)-size/2)
+            c.scale(size/20,size/20)
+            c.drawPath(glyphs[i%glyphs.size],pen)
+            c.restore()
+        }
+        pen.style = android.graphics.Paint.Style.FILL
+        c.restore()
+        if (dual) {
+            fun dpText(value: Float): String {
+                val tenths = Math.round(value * 10)
+                return (if (tenths % 10 == 0) (tenths / 10).toString()
+                    else (tenths / 10f).toString()) + " dp"
+            }
+            val labels = if (arabic) listOf("ارتفاع الصف", "حجم الأيقونة", "الأيقونات المعروضة")
+                else listOf("Row height", "Icon size", "Shown / max")
+            val values = listOf(dpText(row), dpText(size), "$shown / $limit")
+            val column = (w-20f)/3
+            for (i in 0..2) {
+                val x = 10f + column * ((if (arabic) 2-i else i) + .5f)
+                fun centered(value: String, baseline: Float, font: Float, color: Int) {
+                    pen.textSize = font
+                    val fit = font * minOf(1f, (column-8f)/pen.measureText(value))
+                    pen.textSize = fit
+                    text(value,x-pen.measureText(value)/2,baseline,fit,color)
+                }
+                centered(labels[i],h-33,12f,label)
+                pen.isFakeBoldText = true
+                centered(values[i],h-13,15f,ink)
+                pen.isFakeBoldText = false
+                if (i > 0) {
+                    val edge = 10f+column*i
+                    box(edge-.5f,h-43,edge+.5f,h-14,.5f,0xffb5d1df.toInt())
+                }
+            }
+        } else {
+            text(if (arabic) "صف الإشعارات الإضافي متوقف" else "Second row off",
+                if (arabic) w-17 else 17f,h-14,13f,label,arabic)
+        }
+        c.restore()
     }
 }

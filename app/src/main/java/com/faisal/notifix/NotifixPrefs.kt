@@ -9,9 +9,8 @@ import java.io.File
 /**
  * Shared preference keys and safe reader for Notifix settings.
  *
- * Reads from libxposed RemotePreferences when available, and falls back to
- * Settings.Global (written via root if XposedService is not bound) so
- * in-app controls always work on rooted devices.
+ * SystemUI reads the applied dual-bar values first. Vector may retain older
+ * preferences while its settings service is disconnected.
  */
 object NotifixPrefs {
     const val PREFS_GROUP = "notifix_prefs"
@@ -130,6 +129,13 @@ object NotifixPrefs {
         }
     }
 
+    private fun appliedBarValue(context: Context?, key: String): Int? {
+        if (context?.packageName != "com.android.systemui" || !key.startsWith("notifix_dual_sb_")) return null
+        return runCatching {
+            Settings.Global.getString(context.contentResolver, key)?.toIntOrNull()
+        }.getOrNull()
+    }
+
     private fun readBool(
         prefs: SharedPreferences?,
         context: Context?,
@@ -137,6 +143,7 @@ object NotifixPrefs {
         globalKey: String,
         default: Boolean
     ): Boolean {
+        appliedBarValue(context, globalKey)?.let { if (it == 0 || it == 1) return it == 1 }
         if (prefs != null && prefs.contains(prefKey)) {
             return try {
                 prefs.getBoolean(prefKey, default)
@@ -156,6 +163,7 @@ object NotifixPrefs {
         min: Int,
         max: Int
     ): Int {
+        appliedBarValue(context, globalKey)?.let { return it.coerceIn(min, max) }
         if (prefs != null && prefs.contains(prefKey)) {
             return try {
                 prefs.getInt(prefKey, default).coerceIn(min, max)
